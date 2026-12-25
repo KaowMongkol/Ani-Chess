@@ -732,10 +732,100 @@
       .skin-cards { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 6px; }
       .promo-choices { flex-wrap: wrap; justify-content: center; }
     }
+
+    /* Fullscreen Board Mode (Desktop & Mobile) */
+    .fs-bar {
+      display: none;
+      position: fixed;
+      top: max(6px, env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      width: min(760px, calc(100vw - 16px));
+      padding: 5px 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fs-status {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .fs-status.check { color: var(--red); }
+    .fs-status.win { color: var(--gold); }
+    .fs-status.draw { color: var(--green); }
+
+    .fs-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .fs-actions button {
+      padding: 4px 8px;
+      font-size: 11px;
+      min-height: 30px;
+    }
+
+    html.board-fullscreen body {
+      padding: calc(48px + env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) !important;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    html.board-fullscreen .fs-bar { display: flex; }
+    html.board-fullscreen .header,
+    html.board-fullscreen .sidebar { display: none !important; }
+    html.board-fullscreen .layout {
+      max-width: none;
+      width: 100%;
+      justify-content: center;
+      align-items: center;
+    }
+    html.board-fullscreen .board-frame {
+      padding: 8px;
+      width: auto;
+    }
+    html.board-fullscreen canvas#board {
+      width: min(calc(100vw - 64px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100vh - 106px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+      height: min(calc(100vw - 64px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100vh - 106px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+      width: min(calc(100vw - 64px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100dvh - 106px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+      height: min(calc(100vw - 64px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100dvh - 106px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+    }
+    @media (max-width: 640px) {
+      html.board-fullscreen body {
+        padding: calc(46px + env(safe-area-inset-top, 0px)) max(4px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)) !important;
+      }
+      html.board-fullscreen .board-frame { padding: 4px; }
+      html.board-fullscreen .board-grid-wrap { grid-template-columns: 12px auto; grid-template-rows: auto 12px; gap: 2px; }
+      html.board-fullscreen canvas#board {
+        width: min(calc(100vw - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100vh - 88px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+        height: min(calc(100vw - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100vh - 88px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+        width: min(calc(100vw - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100dvh - 88px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+        height: min(calc(100vw - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100dvh - 88px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+      }
+    }
   </style>
 </head>
 <body>
   <canvas id="bgScene" width="320" height="180" aria-hidden="true"></canvas>
+  <div class="fs-bar pixel-box" id="fsBoardBar">
+    <span class="fs-status" id="fsStatusText">ตาเดิน: ขาว (White)</span>
+    <div class="fs-actions">
+      <button id="btnFsUndo" title="ย้อนตาเดิน">Undo</button>
+      <button id="btnFsFlip" title="พลิกกระดาน">Flip</button>
+      <button id="btnFsExit" class="active" title="ออกจากโหมดเต็มจอ (Esc)">✕ ออกเต็มจอ</button>
+    </div>
+  </div>
   <div class="header pixel-box">
     <div class="title-wrap">
       <canvas id="logoCanvas" width="32" height="32"></canvas>
@@ -763,6 +853,7 @@
       </div>
       <button id="btnSfx" class="active">SFX: ON</button>
       <button id="btnNew">New Game</button>
+      <button id="btnFullscreen" title="ขยายกระดานเต็มจอ (PC / มือถือ)">⛶ เต็มจอ</button>
       <button id="btnInstall" style="display:none;" title="ติดตั้งเป็นแอปลงมือถือ">📲 Install</button>
       <a href="richman.html" class="nav-btn" title="สลับไปเล่นเกมเศรษฐีสไตอนิเมะ">🎲 เกมเศรษฐี</a>
     </div>
@@ -2557,6 +2648,14 @@
             sm === 'violet-leiden' ? `CH POSTAL // ตาเดิน: ${turnText}` :
             sm === 'franxx-mistilteinn' ? `CODE:002 SYNC // ตาเดิน: ${turnText}` :
             `ตาเดิน: ${turnText}`;
+        }
+        const fsStatus = document.getElementById('fsStatusText');
+        if (fsStatus) {
+          fsStatus.textContent = banner.textContent;
+          fsStatus.className = 'fs-status' +
+            (banner.classList.contains('check') ? ' check' :
+             banner.classList.contains('win') ? ' win' :
+             banner.classList.contains('draw') ? ' draw' : '');
         }
       }
 
@@ -4519,8 +4618,16 @@
           const banner = document.getElementById('statusBanner');
           banner.textContent = `ทดสอบรุกฆาต (${count} หมาก): คลิกเดินไปที่ ${dest} ได้เลย!`;
           banner.className = 'status-banner win';
+          const fsStatus = document.getElementById('fsStatusText');
+          if (fsStatus) {
+            fsStatus.textContent = banner.textContent;
+            fsStatus.className = 'fs-status win';
+          }
         }
       }
+
+      document.getElementById('btnFsUndo').onclick = () => document.getElementById('btnUndo').click();
+      document.getElementById('btnFsFlip').onclick = () => document.getElementById('btnFlip').click();
 
       document.getElementById('btnTestMate').onclick = launchMateTest;
       mateCountSelect.onchange = launchMateTest;

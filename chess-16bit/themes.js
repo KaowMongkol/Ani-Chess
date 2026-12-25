@@ -1002,6 +1002,22 @@
           .nerv-corner.tl, .nerv-corner.tr { top: calc(28px + env(safe-area-inset-top, 0px)); }
           .nerv-corner.bl, .nerv-corner.br { bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
         }
+        html.board-fullscreen[data-special-theme] .nerv-top-bar,
+        html.board-fullscreen[data-special-theme] .nerv-bot-bar { display: none !important; }
+        html.board-fullscreen[data-special-theme] .nerv-corner.tl,
+        html.board-fullscreen[data-special-theme] .nerv-corner.tr { top: max(8px, env(safe-area-inset-top, 0px)); }
+        html.board-fullscreen[data-special-theme] .nerv-corner.bl,
+        html.board-fullscreen[data-special-theme] .nerv-corner.br { bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+        html.board-fullscreen[data-special-theme] body {
+          padding: calc(48px + env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) !important;
+        }
+        html.board-fullscreen[data-special-theme] .board-frame { padding: 10px 8px !important; }
+        @media (max-width: 640px) {
+          html.board-fullscreen[data-special-theme] body {
+            padding: calc(46px + env(safe-area-inset-top, 0px)) max(4px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)) !important;
+          }
+          html.board-fullscreen[data-special-theme] .board-frame { padding: 8px 4px !important; }
+        }
       `;
       document.head.appendChild(style);
       specialStyleInjected = true;

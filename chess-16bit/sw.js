@@ -1,7 +1,7 @@
 'use strict';
 
 // shortcut: manual precache list; bump CACHE_NAME and append new sprites here when adding skins
-const CACHE_NAME = 'chess16-pwa-v1';
+const CACHE_NAME = 'chess16-pwa-v2';
 
 const PRECACHE_URLS = [
   './',

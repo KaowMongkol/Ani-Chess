@@ -720,7 +720,7 @@
       .skin-cards { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 6px; }
     }
 
-    @media (max-width: 560px) {
+    @media (max-width: 560px), (max-height: 560px) {
       .center-hub {
         padding: 6px;
         gap: 4px;
@@ -742,10 +742,127 @@
       .debt-sell-list { max-height: 68px; gap: 4px; }
       .debt-sell-list button { font-size: 10px; padding: 3px 6px; }
     }
+
+    /* Fullscreen Board Mode (Desktop & Mobile) */
+    .fs-bar {
+      display: none;
+      position: fixed;
+      top: max(6px, env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      width: min(860px, calc(100vw - 16px));
+      padding: 5px 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fs-players {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      min-width: 0;
+      flex: 1;
+      scrollbar-width: none;
+    }
+
+    .fs-players::-webkit-scrollbar { display: none; }
+
+    .fs-pchip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: bold;
+      white-space: nowrap;
+      background: var(--panel-dark);
+      border: 1.5px solid var(--border-dark);
+      color: var(--cream);
+    }
+
+    .fs-pchip.active {
+      border-color: var(--aura-main);
+      color: var(--aura-hi);
+      box-shadow: 0 0 8px rgba(var(--aura-rgb), 0.45);
+    }
+
+    .fs-pchip.bankrupt { opacity: 0.45; text-decoration: line-through; }
+
+    .fs-pdot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .fs-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .fs-actions button {
+      padding: 4px 8px;
+      font-size: 11px;
+      min-height: 30px;
+    }
+
+    html.board-fullscreen body {
+      padding: calc(48px + env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) !important;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    html.board-fullscreen .fs-bar { display: flex; }
+    html.board-fullscreen .header,
+    html.board-fullscreen .sidebar { display: none !important; }
+    html.board-fullscreen .layout {
+      max-width: none;
+      width: 100%;
+      justify-content: center;
+      align-items: center;
+    }
+    html.board-fullscreen .board-frame { padding: 6px; }
+    html.board-fullscreen .board-stage {
+      width: min(calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100vh - 82px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+      height: min(calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100vh - 82px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+      width: min(calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100dvh - 82px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+      height: min(calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100dvh - 82px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+    }
+
+    @media (max-width: 640px) {
+      html.board-fullscreen body {
+        padding: calc(46px + env(safe-area-inset-top, 0px)) max(4px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)) !important;
+      }
+      html.board-fullscreen .board-frame { padding: 3px; }
+      html.board-fullscreen .board-stage {
+        width: min(calc(100vw - 22px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100vh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+        height: min(calc(100vw - 22px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100vh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+        width: min(calc(100vw - 22px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100dvh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+        height: min(calc(100vw - 22px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc(100dvh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+      }
+    }
+
+    @media (min-width: 720px) and (min-height: 720px) {
+      html.board-fullscreen .center-hub { justify-content: center; gap: 14px; padding: 20px; }
+      html.board-fullscreen .die { width: 54px; height: 54px; font-size: 26px; }
+      html.board-fullscreen .hub-msg { font-size: 14px; padding: 12px 14px; }
+      html.board-fullscreen .hub-actions button { font-size: 13px; padding: 9px 16px; }
+    }
   </style>
 </head>
 <body>
   <canvas id="bgScene" width="320" height="180" aria-hidden="true"></canvas>
+  <div class="fs-bar pixel-box" id="fsBoardBar">
+    <div class="fs-players" id="fsPlayersSummary"></div>
+    <div class="fs-actions">
+      <button id="btnFsExit" class="active" title="ออกจากโหมดเต็มจอ (Esc)">✕ ออกเต็มจอ</button>
+    </div>
+  </div>
 
   <div class="header pixel-box">
     <div class="title-wrap">
@@ -761,6 +878,7 @@
       <button id="btnSfx" class="active">SFX: ON</button>
       <button id="btnTestWin" title="ทดสอบฉากชนะ + สกินขยาย + เงินโปรยต่อเนื่อง">Test Win</button>
       <button id="btnNew">New Game</button>
+      <button id="btnFullscreen" title="ขยายกระดานเต็มจอ (PC / มือถือ)">⛶ เต็มจอ</button>
       <button id="btnInstall" style="display:none;" title="ติดตั้งเป็นแอปลงมือถือ">📲 Install</button>
       <a href="index.html" class="nav-btn" title="สลับไปเล่นหมากรุก 16-Bit">♟ Chess</a>
     </div>
@@ -1575,6 +1693,17 @@
         const logEl = document.getElementById('eventLog');
         logEl.innerHTML = game.log.map(l => `<div class="log-line">${escapeHtml(l)}</div>`).join('');
         logEl.scrollTop = logEl.scrollHeight;
+
+        const fsSum = document.getElementById('fsPlayersSummary');
+        if (fsSum) {
+          fsSum.innerHTML = game.players.map(p => {
+            const cls = 'fs-pchip' +
+              (p.id === game.turn && game.winner === null ? ' active' : '') +
+              (p.bankrupt ? ' bankrupt' : '');
+            const cashTxt = p.bankrupt ? 'OUT' : '¥' + p.cash.toLocaleString();
+            return `<span class="${cls}"><span class="fs-pdot" style="background:${p.color};"></span>${escapeHtml(p.name)} ${cashTxt}</span>`;
+          }).join('');
+        }
       }
 
       function renderSkillBar(cur) {
