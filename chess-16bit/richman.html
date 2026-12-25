@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14101c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="16-Bit Anime" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>16-BIT ANIME RICHMAN — เกมเศรษฐีสไตอนิเมะ</title>
+  <style>
+    :root {
+      --bg: #14101c;
+      --panel: rgba(35, 28, 48, 0.94);
+      --panel-dark: #191324;
+      --border-light: #6b5882;
+      --border-dark: #0c0912;
+      --gold: #f2c14e;
+      --cream: #f4ebd0;
+      --muted: #a699b8;
+      --btn-bg: #372c4b;
+      --btn-hover: #473961;
+      --frame: #3b281c;
+      --frame-hi: #6e4e37;
+      --frame-sh: #24160e;
+      --coord: #d8c094;
+      --aura-rgb: 255, 224, 110;
+      --aura-main: #f2c14e;
+      --aura-hi: #fff2a6;
+      --hover-color: #d9a8ff;
+      --hover-rgb: 217, 168, 255;
+      --card-active-top: #754920;
+      --card-active-bot: #3d1f38;
+      --btn-active-top: #b88228;
+      --btn-active-bot: #7a4f16;
+      --btn-active-text: #fff8dc;
+    }
+
+    * { box-sizing: border-box; image-rendering: pixelated; }
+    html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+
+    #bgScene {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: -1;
+      pointer-events: none;
+      image-rendering: pixelated;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      user-select: none;
+    }
+
+    .pixel-box {
+      background: var(--panel);
+      border: 4px solid var(--border-dark);
+      box-shadow:
+        inset 3px 3px 0 var(--border-light),
+        inset -3px -3px 0 var(--panel-dark),
+        0 0 18px rgba(var(--aura-rgb), 0.16),
+        0 6px 0 #09060e;
+      backdrop-filter: blur(2px);
+    }
+
+    .header {
+      width: 100%;
+      max-width: 920px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      text-shadow: 2px 2px 0 #0c0912;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button, .theme-select, .nav-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--cream);
+      background: var(--btn-bg);
+      border: 3px solid var(--border-dark);
+      box-shadow:
+        inset 2px 2px 0 var(--border-light),
+        inset -2px -2px 0 var(--panel-dark),
+        0 3px 0 #09060e;
+      padding: 6px 10px;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      touch-action: manipulation;
+    }
+
+    button { text-transform: uppercase; }
+    .theme-select { padding: 5px 8px; color-scheme: dark; }
+    .theme-select option { background-color: var(--panel-dark); color: var(--cream); }
+    .theme-select optgroup { background-color: var(--bg); color: var(--gold); font-weight: bold; }
+    button:hover, .theme-select:hover, .nav-btn:hover { background: var(--btn-hover); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:active:not(:disabled), .nav-btn:active {
+      transform: translateY(2px);
+      box-shadow: inset 2px 2px 0 var(--panel-dark), 0 1px 0 #09060e;
+    }
+
+    @keyframes animePulse {
+      0%, 100% {
+        box-shadow:
+          inset 2px 2px 0 var(--aura-hi),
+          inset -2px -2px 0 var(--panel-dark),
+          0 0 10px rgba(var(--aura-rgb), 0.55),
+          0 3px 0 #09060e;
+      }
+      50% {
+        box-shadow:
+          inset 2px 2px 0 #ffffff,
+          inset -2px -2px 0 var(--panel-dark),
+          0 0 18px rgba(var(--aura-rgb), 0.92),
+          0 3px 0 #09060e;
+      }
+    }
+
+    button.active {
+      background: linear-gradient(180deg, var(--btn-active-top) 0%, var(--btn-active-bot) 100%);
+      color: var(--btn-active-text);
+      border-color: var(--aura-main);
+      box-shadow:
+        inset 2px 2px 0 var(--aura-hi),
+        inset -2px -2px 0 var(--panel-dark),
+        0 0 10px rgba(var(--aura-rgb), 0.45),
+        0 3px 0 #09060e;
+    }
+
+    .layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-start;
+      justify-content: center;
+      width: 100%;
+      max-width: 920px;
+    }
+
+    .board-frame {
+      padding: 12px;
+      background: var(--frame);
+      border: 4px solid var(--border-dark);
+      box-shadow:
+        inset 3px 3px 0 var(--frame-hi),
+        inset -3px -3px 0 var(--frame-sh),
+        0 0 26px rgba(var(--aura-rgb), 0.24),
+        0 8px 0 #09060e;
+      position: relative;
+    }
+
+    .board-stage {
+      position: relative;
+      width: min(630px, 92vw);
+      height: min(630px, 92vw);
+    }
+
+    canvas#board {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 4px solid var(--border-dark);
+      cursor: default;
+      touch-action: manipulation;
+    }
+
+    canvas#board.portal-pick {
+      cursor: crosshair;
+    }
+
+    /* Center plaza action card sitting cleanly inside the 32-tile (9x9) loop */
+    .center-hub {
+      position: absolute;
+      left: 12.2%;
+      top: 12.2%;
+      width: 75.6%;
+      height: 75.6%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      background: rgba(16, 12, 26, 0.90);
+      border: 3px solid var(--border-dark);
+      box-shadow: inset 2px 2px 0 var(--border-light);
+      text-align: center;
+      pointer-events: auto;
+    }
+
+    .hub-turn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: var(--panel-dark);
+      border: 2px solid var(--border-dark);
+      padding: 6px 10px;
+    }
+
+    .hub-turn-info {
+      text-align: left;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hub-turn-name {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--aura-hi);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hub-turn-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .dice-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 4px 0;
+    }
+
+    .die {
+      width: 44px;
+      height: 44px;
+      background: #fff6e6;
+      color: #14101c;
+      border: 3px solid #0c0912;
+      box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #cbbba0, 0 3px 0 #09060e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .die.double {
+      border-color: var(--aura-main);
+      box-shadow: 0 0 12px rgba(var(--aura-rgb), 0.75), 0 3px 0 #09060e;
+    }
+
+    .hub-msg {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--cream);
+      background: var(--panel-dark);
+      border: 2px solid var(--border-dark);
+      padding: 8px 10px;
+      width: 100%;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hub-msg-title {
+      color: var(--gold);
+      font-weight: bold;
+      margin-bottom: 2px;
+    }
+
+    .hub-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .hub-actions button {
+      font-size: 12px;
+      padding: 7px 12px;
+    }
+
+    .skill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      min-height: 28px;
+    }
+
+    .skill-pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      text-transform: none;
+      border-width: 2px;
+      gap: 4px;
+    }
+
+    .skill-pill .sk-cnt {
+      font-size: 10px;
+      opacity: 0.85;
+    }
+
+    .skill-pill.armed {
+      background: linear-gradient(180deg, var(--btn-active-top) 0%, var(--btn-active-bot) 100%);
+      color: var(--btn-active-text);
+      border-color: var(--aura-main);
+      animation: animePulse 1.4s ease-in-out infinite;
+    }
+
+    .debt-sell-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: center;
+      max-height: 92px;
+      overflow-y: auto;
+      width: 100%;
+    }
+
+    .debt-sell-list button {
+      font-size: 11px;
+      padding: 4px 8px;
+      text-transform: none;
+    }
+
+    .sidebar {
+      width: 290px;
+      flex: 1 1 250px;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card { padding: 12px; }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--gold);
+      margin-bottom: 8px;
+      border-bottom: 2px solid var(--panel-dark);
+      padding-bottom: 4px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-dark);
+      border: 3px solid var(--border-dark);
+      padding: 6px 8px;
+      position: relative;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .player-row.active {
+      background: linear-gradient(180deg, var(--card-active-top) 0%, var(--card-active-bot) 100%);
+      border-color: var(--aura-main);
+      animation: animePulse 1.6s ease-in-out infinite;
+    }
+
+    .player-row.bankrupt {
+      opacity: 0.45;
+      filter: grayscale(0.8);
+    }
+
+    .player-dot {
+      width: 8px;
+      align-self: stretch;
+      border: 1px solid #09060e;
+      flex-shrink: 0;
+    }
+
+    .player-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .player-name {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-skin {
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-stats {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .player-cash {
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--gold);
+    }
+
+    .player-props {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .event-log {
+      height: 195px;
+      overflow-y: auto;
+      background: var(--panel-dark);
+      border: 2px solid var(--border-dark);
+      padding: 6px 8px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .log-line {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 2px 0;
+    }
+
+    /* Modals (Setup & Victory) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 7, 16, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .overlay.open { display: flex; }
+
+    .setup-box {
+      padding: 16px;
+      width: min(680px, 95vw);
+      max-height: 92vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .setup-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .player-slots {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .player-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .slot-card {
+      position: relative;
+      background: var(--panel-dark);
+      border: 3px solid var(--border-dark);
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      text-transform: none;
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+    }
+
+    .slot-card:hover {
+      background: var(--btn-bg);
+      border-color: var(--hover-color);
+      transform: translateY(-2px);
+      box-shadow: 0 0 10px rgba(var(--hover-rgb), 0.38), 0 3px 0 #09060e;
+    }
+
+    .slot-card.active {
+      background: linear-gradient(180deg, var(--card-active-top) 0%, var(--card-active-bot) 100%);
+      border-color: var(--aura-main);
+      transform: translateY(-2px);
+      animation: animePulse 1.6s ease-in-out infinite;
+    }
+
+    .slot-card.active::after {
+      content: '★';
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      font-size: 11px;
+      color: var(--aura-hi);
+    }
+
+    .slot-meta {
+      font-size: 10px;
+      color: var(--muted);
+      width: 100%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-edit-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-dark);
+      border: 2px solid var(--border-dark);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .player-edit-bar input {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--cream);
+      background: var(--btn-bg);
+      border: 2px solid var(--border-dark);
+      padding: 4px 8px;
+      width: 150px;
+    }
+
+    .skin-gallery {
+      background: var(--panel-dark);
+      border: 2px solid var(--border-dark);
+      padding: 8px 10px 10px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .skin-group-title {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--gold);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin: 8px 0 6px;
+      padding-bottom: 3px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .skin-group-title:first-child { margin-top: 0; }
+
+    .skin-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 8px;
+    }
+
+    .skin-card {
+      position: relative;
+      background: var(--btn-bg);
+      border: 3px solid var(--border-dark);
+      box-shadow: inset 2px 2px 0 var(--border-light), inset -2px -2px 0 var(--panel-dark);
+      padding: 12px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      text-transform: none;
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+    }
+
+    .skin-card:hover {
+      background: var(--btn-hover);
+      border-color: var(--hover-color);
+      transform: translateY(-2px);
+      box-shadow: 0 0 12px rgba(var(--hover-rgb), 0.42), 0 3px 0 #09060e;
+    }
+
+    .skin-card.equipped {
+      background: linear-gradient(180deg, var(--card-active-top) 0%, var(--card-active-bot) 100%);
+      border-color: var(--aura-main);
+      transform: translateY(-2px);
+      animation: animePulse 1.6s ease-in-out infinite;
+    }
+
+    .skin-card.equipped::after {
+      content: '★ ใช้อยู่';
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      font-size: 9px;
+      font-weight: bold;
+      color: #140c1c;
+      background: var(--aura-hi);
+      border: 1px solid #09060e;
+      padding: 1px 4px;
+    }
+
+    .skin-card-name {
+      font-size: 11px;
+      color: var(--cream);
+      text-align: center;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .win-box {
+      padding: 16px;
+      width: min(580px, 95vw);
+      text-align: center;
+    }
+
+    canvas#winCanvas {
+      display: block;
+      width: 100%;
+      max-width: 540px;
+      height: auto;
+      margin: 8px auto 0;
+      border: 3px solid var(--border-dark);
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: max(10px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+        justify-content: flex-start;
+      }
+      .header { padding: 10px; margin-bottom: 10px; gap: 8px; }
+      .title { font-size: 15px; letter-spacing: 1px; }
+      .subtitle { font-size: 10.5px; }
+      .controls { width: 100%; gap: 6px; }
+      .controls button, .controls .nav-btn, .controls .theme-select {
+        min-height: 36px;
+        font-size: 11px;
+        padding: 6px 9px;
+      }
+      #themeSelect { flex: 1 1 100%; width: 100%; max-width: 100%; }
+      .board-frame { padding: 6px; }
+      .board-stage {
+        width: min(630px, calc(100vw - 34px));
+        height: min(630px, calc(100vw - 34px));
+      }
+      .sidebar { width: 100%; max-width: 630px; flex: 1 1 100%; gap: 10px; }
+      .event-log { height: 150px; }
+      .setup-box, .win-box { padding: 12px; width: 96vw; max-height: 92dvh; }
+      .skin-cards { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 6px; }
+    }
+
+    @media (max-width: 560px) {
+      .center-hub {
+        padding: 6px;
+        gap: 4px;
+        justify-content: flex-start;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .hub-turn { padding: 4px 6px; gap: 6px; }
+      #turnAvatar { width: 28px; height: 28px; flex-shrink: 0; }
+      .hub-turn-name { font-size: 12px; }
+      .hub-turn-sub { font-size: 10px; }
+      .dice-row { gap: 8px; margin: 1px 0; }
+      .die { width: 32px; height: 32px; font-size: 16px; border-width: 2px; }
+      .skill-bar { gap: 3px; min-height: 22px; }
+      .skill-pill { font-size: 9.5px; padding: 2px 6px; min-height: 24px; }
+      .hub-msg { font-size: 10.5px; line-height: 1.3; padding: 5px 6px; min-height: 36px; }
+      .hub-actions { gap: 4px; margin-top: auto; }
+      .hub-actions button { font-size: 11px; padding: 5px 8px; min-height: 30px; }
+      .debt-sell-list { max-height: 68px; gap: 4px; }
+      .debt-sell-list button { font-size: 10px; padding: 3px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgScene" width="320" height="180" aria-hidden="true"></canvas>
+
+  <div class="header pixel-box">
+    <div class="title-wrap">
+      <canvas id="logoCanvas" width="32" height="32"></canvas>
+      <div>
+        <div class="title">16-BIT ANIME RICHMAN</div>
+        <div class="subtitle">เกมเศรษฐีสไตอนิเมะ • ใช้คลังสกินร่วมกับหมากรุก</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="btnSetup">Players & Skins</button>
+      <select id="themeSelect" class="theme-select" title="Theme / ธีมฉาก"></select>
+      <button id="btnSfx" class="active">SFX: ON</button>
+      <button id="btnTestWin" title="ทดสอบฉากชนะ + สกินขยาย + เงินโปรยต่อเนื่อง">Test Win</button>
+      <button id="btnNew">New Game</button>
+      <button id="btnInstall" style="display:none;" title="ติดตั้งเป็นแอปลงมือถือ">📲 Install</button>
+      <a href="index.html" class="nav-btn" title="สลับไปเล่นหมากรุก 16-Bit">♟ Chess</a>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="board-frame">
+      <div class="board-stage">
+        <canvas id="board" width="630" height="630"></canvas>
+        <div class="center-hub" id="centerHub">
+          <div class="hub-turn">
+            <canvas id="turnAvatar" width="44" height="44"></canvas>
+            <div class="hub-turn-info">
+              <div class="hub-turn-name" id="hubTurnName">Player 1</div>
+              <div class="hub-turn-sub" id="hubTurnSub">รอบที่ 1 • ¥10,000</div>
+            </div>
+          </div>
+
+          <div class="dice-row">
+            <div class="die" id="die1">1</div>
+            <div class="die" id="die2">1</div>
+          </div>
+
+          <div class="skill-bar" id="skillBar"></div>
+
+          <div class="hub-msg" id="hubMsg">
+            <div class="hub-msg-title">พร้อมทอยลูกเต๋า!</div>
+            <div>กด Roll Dice เพื่อเดินรอบเมืองอนิเมะ</div>
+          </div>
+
+          <div class="hub-actions" id="hubActions"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="card pixel-box">
+        <div class="card-title">Players / ผู้เล่น (ครองครบ 3 สีชนะ)</div>
+        <div class="player-list" id="playerList"></div>
+      </div>
+
+      <div class="card pixel-box">
+        <div class="card-title">Event Log / บันทึกเหตุการณ์</div>
+        <div class="event-log" id="eventLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Players & Shared Skin Picker Modal -->
+  <div class="overlay" id="setupOverlay">
+    <div class="setup-box pixel-box">
+      <div class="card-title">Players & Character Skins / เลือกผู้เล่นและสกิน</div>
+      <div class="setup-top">
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span style="font-size:12px;color:var(--muted);">จำนวนผู้เล่น:</span>
+          <button id="btnCount2">2 คน</button>
+          <button id="btnCount3">3 คน</button>
+          <button id="btnCount4" class="active">4 คน</button>
+        </div>
+        <span style="font-size:11px;color:var(--muted);">ดึงสกินอัตโนมัติจาก skins.js</span>
+      </div>
+
+      <div class="player-slots" id="setupSlots"></div>
+      <div class="player-edit-bar" id="setupEditBar"></div>
+      <div class="skin-gallery" id="setupGallery"></div>
+
+      <div class="modal-actions">
+        <button id="btnSetupCancel">Close / ปิด</button>
+        <button id="btnSetupApply" class="active">Apply & Start / เริ่มเกม</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Overlay -->
+  <div class="overlay" id="winOverlay">
+    <div class="win-box pixel-box">
+      <div class="title" style="margin-bottom:4px;">VICTORY! / ชนะเกมเศรษฐี!</div>
+      <div id="winSub" style="font-size:12px;color:var(--cream);"></div>
+      <canvas id="winCanvas" width="540" height="320"></canvas>
+      <div class="modal-actions">
+        <button id="btnWinStopRain">⏸ หยุดโปรยเงิน</button>
+        <button id="btnWinClose">Close / ดูบอร์ด</button>
+        <button id="btnWinNew" class="active">New Game</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="skins.js"></script>
+  <script src="pwa.js"></script>
+  <script src="themes.js"></script>
+  <script src="cutin.js"></script>
+  <script src="richman.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const SETUP_STORAGE_KEY = 'richman16_setup_v1';
+
+      // Preload all sprite-sheet images directly from shared Chess16Skins registry
+      const skinImages = {};
+      for (const skin of Object.values(Chess16Skins.SKINS)) {
+        if (skin.type === 'sheet' && skin.src) {
+          const img = new Image();
+          img.onload = () => {
+            renderAll();
+            if (setupOverlay.classList.contains('open')) renderSetupModal();
+          };
+          img.src = skin.src;
+          skinImages[skin.id] = img;
+        }
+      }
+
+      // Crisp 16-bit fallback token when a player chooses 'classic'
+      function drawClassicToken(tctx, x, y, size, accentColor) {
+        const s = size / 16;
+        tctx.fillStyle = '#0c0912';
+        tctx.fillRect(x + 3 * s, y + 2 * s, 10 * s, 13 * s);
+        tctx.fillStyle = accentColor || '#f2c14e';
+        tctx.fillRect(x + 4 * s, y + 3 * s, 8 * s, 11 * s);
+        tctx.fillStyle = '#ffffff';
+        tctx.fillRect(x + 5 * s, y + 4 * s, 3 * s, 3 * s);
+      }
+
+      function drawSkinAvatar(tctx, skinId, x, y, size, opts) {
+        const o = opts || {};
+        tctx.imageSmoothingEnabled = false;
+        const skin = Chess16Skins.SKINS[skinId] || Chess16Skins.SKINS.classic;
+        const img = skin.type === 'sheet' ? skinImages[skin.id] : null;
+        if (!img || !img.complete || img.naturalWidth === 0) {
+          drawClassicToken(tctx, x, y, size, o.fallbackColor);
+          return;
+        }
+        const dir = o.dir || null;
+        const flipX = dir === 'left';
+        const arcY = o.arcY || 0;
+        const [fr, fc] = Chess16Skins.getAnimFrame(skin, 'q', o.animState || 'idle', o.progress || 0, dir);
+        const cs = skin.cellSize || 32;
+
+        tctx.save();
+        tctx.translate(x + size / 2, y + size - arcY);
+        tctx.scale(flipX ? -1 : 1, 1);
+        tctx.drawImage(img, fc * cs, fr * cs, cs, cs, -size / 2, -size, size, size);
+        tctx.restore();
+      }
+
+      // WebAudio 16-bit SFX
+      let audioCtx = null;
+      let sfxEnabled = true;
+      function playTone(freq, dur, type, slideTo) {
+        if (!sfxEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'square';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + dur);
+          gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (_) {}
+      }
+      const SFX = {
+        select: () => playTone(520, 0.05, 'square'),
+        step: () => playTone(310, 0.05, 'triangle', 420),
+        dice: () => playTone(240 + Math.random() * 220, 0.04, 'square'),
+        buy: () => { playTone(440, 0.08, 'square'); setTimeout(() => playTone(660, 0.12, 'square'), 70); },
+        build: () => {
+          playTone(220, 0.05, 'square', 140);
+          setTimeout(() => playTone(330, 0.06, 'square', 220), 65);
+          setTimeout(() => playTone(660, 0.12, 'triangle', 880), 130);
+        },
+        rent: () => playTone(210, 0.14, 'sawtooth', 120),
+        win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.15, 'square'), i * 110))
+      };
+
+      // Shared Anime Scenery & Skin-Matched Theme engine (from themes.js)
+      const bgCanvas = document.getElementById('bgScene');
+      let activeTheme = Chess16Themes.getTheme((() => {
+        try { return localStorage.getItem(Chess16Themes.STORAGE_KEY) || 'franxx-mistilteinn'; }
+        catch (_) { return 'franxx-mistilteinn'; }
+      })());
+
+      const themeSelect = document.getElementById('themeSelect');
+      Chess16Themes.populateThemeSelect(themeSelect);
+
+      function getSpecialMode() {
+        return Chess16Themes.getSpecialMode(activeTheme);
+      }
+
+      function applyTheme(id, persist) {
+        const prevId = activeTheme ? activeTheme.id : null;
+        activeTheme = Chess16Themes.getTheme(id);
+        themeSelect.value = activeTheme.id;
+        Chess16Themes.applyThemeVars(activeTheme);
+        Chess16Themes.renderBackdropFrame(bgCanvas, activeTheme, 0);
+        if (persist) {
+          try { localStorage.setItem(Chess16Themes.STORAGE_KEY, activeTheme.id); } catch (_) {}
+          if (activeTheme.id !== prevId) {
+            if (activeTheme.id === 'eva-nerv') {
+              playTone(520, 0.08, 'square', 780);
+              setTimeout(() => playTone(880, 0.14, 'triangle', 1180), 80);
+            } else if (activeTheme.id === 'csm-makima') {
+              playTone(220, 0.16, 'triangle', 165);
+              setTimeout(() => playTone(330, 0.22, 'sine', 294), 90);
+            } else if (activeTheme.id === 'csm-reze') {
+              playTone(420, 0.08, 'sawtooth', 980);
+              setTimeout(() => playTone(160, 0.16, 'sawtooth', 52), 75);
+              setTimeout(() => playTone(880, 0.12, 'triangle', 1320), 115);
+            } else if (activeTheme.id === 'violet-leiden') {
+              playTone(1318, 0.10, 'triangle', 1318);
+              setTimeout(() => playTone(659, 0.16, 'sine'), 65);
+              setTimeout(() => playTone(988, 0.22, 'sine'), 135);
+            } else if (activeTheme.id === 'franxx-mistilteinn') {
+              playTone(440, 0.09, 'triangle', 660);
+              setTimeout(() => playTone(660, 0.11, 'square', 880), 70);
+              setTimeout(() => playTone(1175, 0.18, 'sine'), 150);
+            }
+          }
+        }
+        if (game) renderAll();
+      }
+      themeSelect.onchange = () => applyTheme(themeSelect.value, true);
+      Chess16Themes.startBackdrop(bgCanvas, () => activeTheme);
+
+      // Player setup persistence (validated against shared Chess16Skins.SKINS)
+      function defaultSetup() {
+        const available = Object.keys(Chess16Skins.SKINS).filter(id => id !== 'classic');
+        const pick = (i) => available[i % available.length] || 'classic';
+        return {
+          count: 4,
+          players: [
+            { name: 'Player 1', skinId: Chess16Skins.SKINS['zero-two'] ? 'zero-two' : pick(0), isCpu: false },
+            { name: 'CPU Makima', skinId: Chess16Skins.SKINS.makima ? 'makima' : pick(1), isCpu: true },
+            { name: 'CPU Shinobu', skinId: Chess16Skins.SKINS.shinobu ? 'shinobu' : pick(2), isCpu: true },
+            { name: 'CPU Barbatos', skinId: Chess16Skins.SKINS.barbatos ? 'barbatos' : pick(3), isCpu: true }
+          ]
+        };
+      }
+
+      function loadSetup() {
+        const def = defaultSetup();
+        try {
+          const raw = JSON.parse(localStorage.getItem(SETUP_STORAGE_KEY) || 'null');
+          if (!raw || !Array.isArray(raw.players)) return def;
+          const count = Math.max(2, Math.min(4, Number(raw.count) || 4));
+          const players = def.players.map((d, i) => {
+            const p = raw.players[i] || d;
+            const validSkin = Chess16Skins.SKINS[p.skinId] ? p.skinId : d.skinId;
+            return { name: String(p.name || d.name).slice(0, 16), skinId: validSkin, isCpu: !!p.isCpu };
+          });
+          return { count, players };
+        } catch (_) {
+          return def;
+        }
+      }
+
+      function saveSetup() {
+        try { localStorage.setItem(SETUP_STORAGE_KEY, JSON.stringify(setupConfig)); } catch (_) {}
+      }
+
+      let setupConfig = loadSetup();
+      let draftSetup = null;
+      let editSlotIdx = 0;
+
+      // Live game state & animation state
+      let game = null;
+      let phase = 'ready'; // 'ready' | 'rolling' | 'walking' | 'decision' | 'portal' | 'debt' | 'gameover'
+      let pendingEvent = null;
+      let pendingDebt = null;
+      let armedSkill = null;
+      let walkAnim = null;
+      let buildAnims = []; // active tile construction animations [{ tileId, start, duration, label, color }]
+      let buildAnimRaf = null;
+      let cpuTimer = null;
+      let diceTimer = null;
+      let winAnimRaf = null;
+      let winRainActive = false;
+      let playerFacing = {}; // playerId -> 'right'|'down'|'left'|'up'
+
+      function triggerRichmanCutIn(player, badge, extra) {
+        if (!player || typeof AnimeCutIn === 'undefined') return;
+        AnimeCutIn.show(Object.assign({
+          skinId: player.skinId,
+          badge,
+          subTag: player.name,
+          spriteImg: skinImages[player.skinId] || null,
+          themeAura: activeTheme.aura,
+          sfxEnabled,
+          drawFallback: (pctx, x, y, sz) => drawClassicToken(pctx, x, y, sz, player.color)
+        }, extra || {}));
+      }
+
+      const boardCanvas = document.getElementById('board');
+      const ctx = boardCanvas.getContext('2d');
+      const GRID_N = 9;
+      const TILE = 70; // 9x9 grid = 630x630 (32 outer tiles)
+
+      function cancelTimers() {
+        if (cpuTimer) { clearTimeout(cpuTimer); cpuTimer = null; }
+        if (diceTimer) { clearInterval(diceTimer); diceTimer = null; }
+        if (walkAnim && walkAnim.rafId) { cancelAnimationFrame(walkAnim.rafId); }
+        walkAnim = null;
+        if (buildAnimRaf) { cancelAnimationFrame(buildAnimRaf); buildAnimRaf = null; }
+        buildAnims = [];
+        if (winAnimRaf) { cancelAnimationFrame(winAnimRaf); winAnimRaf = null; }
+        winRainActive = false;
+      }
+
+      // Trigger 16-bit building construction pop-up, dust sparks & floating label
+      function triggerBuildEffect(tileId, label, ownerColor) {
+        SFX.build();
+        buildAnims.push({
+          tileId,
+          label: label || 'BUILD!',
+          color: ownerColor || '#ffe066',
+          start: performance.now(),
+          duration: 680
+        });
+        if (!buildAnimRaf) {
+          const tick = (now) => {
+            buildAnims = buildAnims.filter(a => now - a.start < a.duration);
+            renderBoard();
+            if (buildAnims.length > 0) {
+              buildAnimRaf = requestAnimationFrame(tick);
+            } else {
+              buildAnimRaf = null;
+            }
+          };
+          buildAnimRaf = requestAnimationFrame(tick);
+        }
+      }
+
+      function shadeHex(hex, mult) {
+        const m = /^#?([0-9a-f]{6})$/i.exec(hex || '#f2c14e');
+        if (!m) return '#888888';
+        const n = parseInt(m[1], 16);
+        const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+        const r = clamp(((n >> 16) & 255) * mult);
+        const g = clamp(((n >> 8) & 255) * mult);
+        const b = clamp((n & 255) * mult);
+        return `rgb(${r},${g},${b})`;
+      }
+
+      // Draw 3D isometric anime house / tower anchored at bottom-center (cx, baseY)
+      function drawPixelBuilding(tctx, cx, baseY, level, ownerColor, sx, sy) {
+        const roofLit = shadeHex(ownerColor, 1.15);
+        const roofMid = ownerColor;
+        const roofDark = shadeHex(ownerColor, 0.62);
+
+        const poly = (pts, fill, stroke) => {
+          tctx.beginPath();
+          tctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) tctx.lineTo(pts[i][0], pts[i][1]);
+          tctx.closePath();
+          if (fill) { tctx.fillStyle = fill; tctx.fill(); }
+          if (stroke) { tctx.strokeStyle = stroke; tctx.lineWidth = 1.4; tctx.stroke(); }
+        };
+
+        // 3D isometric box: base center (0, y0), half-width hw, iso depth d, height h
+        const isoBox = (y0, hw, d, h, leftCol, rightCol, topCol) => {
+          poly([[-hw, y0 - d], [0, y0], [0, y0 - h], [-hw, y0 - d - h]], leftCol, '#0c0912');
+          poly([[0, y0], [hw, y0 - d], [hw, y0 - d - h], [0, y0 - h]], rightCol, '#0c0912');
+          if (topCol) {
+            poly([[0, y0 - h], [hw, y0 - d - h], [0, y0 - d * 2 - h], [-hw, y0 - d - h]], topCol, '#0c0912');
+          }
+        };
+
+        // 3D isometric hip / pyramid roof on top of box
+        const isoPyramidRoof = (yBase, hw, d, rh, colLeft, colRight) => {
+          const peak = [0, yBase - d - rh];
+          poly([[-hw, yBase - d], [0, yBase], peak], colLeft, '#0c0912');
+          poly([[0, yBase], [hw, yBase - d], peak], colRight, '#0c0912');
+        };
+
+        // 3D slanted window on left (-1) or right (+1) isometric face
+        const isoWin = (side, xOff, yTop, w, h, col) => {
+          const x1 = xOff;
+          const x2 = xOff + w * side;
+          const dy = Math.abs(w) * 0.45;
+          poly([
+            [x1, yTop],
+            [x2, yTop - dy],
+            [x2, yTop - dy + h],
+            [x1, yTop + h]
+          ], col, '#0c0912');
+        };
+
+        tctx.save();
+        tctx.translate(cx, baseY + 3);
+        tctx.scale(sx, sy);
+
+        // Soft 3D cast ground shadow
+        poly([[-13, -5], [0, 2], [15, -6], [2, -12]], 'rgba(12, 9, 18, 0.45)');
+
+        if (level === 0) {
+          // Lv.0 (Bought): Cozy 3D Isometric House with pitched roof & chimney
+          isoBox(0, 11, 5, 11, '#fff4df', '#d4c3a7', null);
+          // 3D pitched gable roof (sunlit front-left slope + shaded right gable slope)
+          const ridgeF = [-3, -19];
+          const ridgeB = [4, -22];
+          poly([[-13, -15], [0, -10], ridgeF, [-11, -18]], roofLit, '#0c0912');
+          poly([[0, -10], [13, -15], ridgeB, ridgeF], roofDark, '#0c0912');
+          // Tiny 3D chimney on roof
+          isoBox(-17, 2.5, 1.2, 4, '#b85c5c', '#7d3838', '#4a2020');
+          // Door on left face + glowing 3D windows on both faces
+          isoWin(-1, -2.5, -6, 3.5, 5.5, '#7a4a2a');
+          isoWin(-1, -7.2, -9, 3, 3.2, '#ffe066');
+          isoWin(1, 3.2, -8.5, 4, 3.6, '#ffcf54');
+        } else if (level === 1) {
+          // Lv.1: 3D 2-Story Anime Villa with hip roof & balcony strip
+          isoBox(0, 12, 5.5, 17, '#fff6e8', '#cfc2ad', null);
+          // Mid-floor 3D balcony trim
+          poly([[-12.5, -13.5], [0, -8], [12.5, -13.5], [12.5, -11.5], [0, -6], [-12.5, -11.5]], roofMid, '#0c0912');
+          isoPyramidRoof(-16, 14, 6.2, 9, roofLit, roofDark);
+          // 2 floors of angled 3D glowing windows on both visible faces
+          isoWin(-1, -3, -15.5, 3.5, 3.2, '#ffe066');
+          isoWin(-1, -7.8, -17.5, 3.2, 3.2, '#ffe066');
+          isoWin(-1, -3, -6.5, 3.5, 5.5, '#7a4a2a');
+          isoWin(-1, -7.8, -9.2, 3.2, 3.2, '#ffe066');
+          isoWin(1, 2.5, -15.2, 3.5, 3.2, '#ffcf54');
+          isoWin(1, 7.2, -17.3, 3.2, 3.2, '#ffcf54');
+          isoWin(1, 2.5, -7.5, 3.5, 3.2, '#ffcf54');
+          isoWin(1, 7.2, -9.6, 3.2, 3.2, '#ffcf54');
+        } else if (level === 2) {
+          // Lv.2: 3D Isometric Modern Hotel Tower
+          isoBox(0, 12, 5.5, 25, '#e6f1fc', '#9bb3cc', roofLit);
+          // Rooftop 3D penthouse & spire
+          isoBox(-25, 6, 2.8, 4.5, roofMid, roofDark, '#ffffff');
+          tctx.fillStyle = '#0c0912';
+          tctx.fillRect(-1, -37, 2, 6);
+          tctx.fillStyle = '#ffe066';
+          tctx.fillRect(-1, -38, 2, 2);
+          // 3 floors of wrap-around glowing 3D windows
+          for (const wy of [-22, -15, -8]) {
+            const wcL = wy === -15 ? '#7ce8ff' : '#ffe066';
+            const wcR = wy === -15 ? '#4cb8d9' : '#e6b845';
+            isoWin(-1, -2.5, wy, 3.4, 3.5, wcL);
+            isoWin(-1, -7.4, wy - 2.2, 3.4, 3.5, wcL);
+            isoWin(1, 2.5, wy, 3.4, 3.5, wcR);
+            isoWin(1, 7.4, wy - 2.2, 3.4, 3.5, wcR);
+          }
+        } else {
+          // Lv.3: 3D Isometric Golden Anime Castle / Pagoda Landmark ★
+          // Lower stone/ivory tier + flared golden roof
+          isoBox(0, 13, 6, 12, '#fff7e0', '#d6c49e', null);
+          isoPyramidRoof(-11, 15.5, 7, 6, '#ffd859', '#c98e26');
+          // Upper palace tier + second flared golden roof
+          isoBox(-14, 9.5, 4.5, 10, '#fff9eb', '#d9c6a3', null);
+          isoPyramidRoof(-23, 12.5, 5.5, 8.5, '#ffe678', roofDark);
+          // Owner-colored crest banners & glowing golden windows
+          isoWin(-1, -3, -7.5, 4, 4.5, '#ffe066');
+          isoWin(1, 3, -7.5, 4, 4.5, '#ffbe4d');
+          isoWin(-1, -2.2, -19.5, 4, 3.6, roofLit);
+          isoWin(1, 2.2, -19.5, 4, 3.6, roofMid);
+          // Golden spire & shining star crown at the apex
+          tctx.fillStyle = '#0c0912';
+          tctx.fillRect(-2, -41, 4, 7);
+          tctx.fillStyle = '#ffe066';
+          tctx.fillRect(-1, -40, 2, 5);
+          tctx.fillStyle = '#ffffff';
+          tctx.fillRect(-3, -43, 6, 2);
+          tctx.fillRect(-1, -45, 2, 6);
+        }
+        tctx.restore();
+      }
+
+      function startNewGame() {
+        cancelTimers();
+        if (typeof AnimeCutIn !== 'undefined') AnimeCutIn.clear();
+        document.getElementById('winOverlay').classList.remove('open');
+        const activePlayers = setupConfig.players.slice(0, setupConfig.count);
+        game = AnimeRichman.createGame(activePlayers);
+        playerFacing = {};
+        for (const p of game.players) playerFacing[p.id] = 'right';
+        phase = 'ready';
+        pendingEvent = null;
+        pendingDebt = null;
+        armedSkill = null;
+        document.getElementById('die1').textContent = '1';
+        document.getElementById('die2').textContent = '1';
+        document.getElementById('die1').classList.remove('double');
+        document.getElementById('die2').classList.remove('double');
+        boardCanvas.classList.remove('portal-pick');
+        setHubMessage('เริ่มเกมแล้ว!', `${game.players[game.turn].name} ทอยลูกเต๋าหรือเลือกการ์ดสกิลเพื่อเริ่มเดิน`);
+        renderAll();
+        maybeScheduleCpu();
+      }
+
+      function setHubMessage(title, text) {
+        const el = document.getElementById('hubMsg');
+        el.innerHTML = `<div class="hub-msg-title">${escapeHtml(title)}</div><div>${escapeHtml(text)}</div>`;
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      }
+
+      // Render 32-tile (9x9) board + pixel buildings + construction effects + animated tokens
+      function renderBoard() {
+        const now = performance.now();
+        const b = activeTheme.board;
+        const aura = activeTheme.aura;
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = activeTheme.ui.panelDark;
+        ctx.fillRect(0, 0, boardCanvas.width, boardCanvas.height);
+
+        const sm = getSpecialMode();
+        // Draw all 32 outer tiles
+        for (const tile of AnimeRichman.BOARD_TILES) {
+          const { r, c } = AnimeRichman.tileToGrid(tile.id);
+          const x = c * TILE, y = r * TILE;
+          const isCorner = tile.id % AnimeRichman.SIDE_STEPS === 0;
+          const own = game.ownership[tile.id];
+
+          if (sm === 'eva-nerv') {
+            ctx.fillStyle = isCorner ? '#26080f' : (tile.id % 2 === 0 ? '#240a10' : '#120509');
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.strokeStyle = isCorner ? '#ff2438' : 'rgba(255, 36, 56, 0.56)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+            ctx.fillStyle = 'rgba(255, 92, 108, 0.55)';
+            ctx.fillRect(x + 3, y + TILE - 5, 3, 1);
+            ctx.fillRect(x + TILE - 6, y + TILE - 5, 3, 1);
+          } else if (sm === 'csm-makima') {
+            ctx.fillStyle = isCorner ? '#280a10' : (tile.id % 2 === 0 ? '#260f14' : '#120609');
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.strokeStyle = isCorner ? '#ffcf40' : 'rgba(245, 184, 46, 0.48)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+            ctx.fillStyle = 'rgba(245, 184, 46, 0.65)';
+            ctx.fillRect(x + 4, y + TILE - 5, 2, 2);
+            ctx.fillRect(x + TILE - 6, y + TILE - 5, 2, 2);
+          } else if (sm === 'csm-reze') {
+            ctx.fillStyle = isCorner ? '#251042' : (tile.id % 2 === 0 ? '#21133b' : '#110a24');
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.strokeStyle = isCorner ? '#ff3d8a' : 'rgba(185, 107, 255, 0.55)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+            ctx.fillStyle = 'rgba(77, 232, 255, 0.65)';
+            ctx.fillRect(x + 4, y + TILE - 5, 2, 2);
+            ctx.fillStyle = 'rgba(255, 170, 43, 0.7)';
+            ctx.fillRect(x + TILE - 6, y + TILE - 5, 2, 2);
+          } else if (sm === 'violet-leiden') {
+            ctx.fillStyle = isCorner ? '#1b354d' : (tile.id % 2 === 0 ? '#1d364d' : '#102134');
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.strokeStyle = isCorner ? '#f5d278' : 'rgba(240, 201, 110, 0.52)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+            ctx.fillStyle = 'rgba(75, 232, 184, 0.72)';
+            ctx.fillRect(x + 4, y + TILE - 5, 2, 2);
+            ctx.fillRect(x + TILE - 6, y + TILE - 5, 2, 2);
+          } else if (sm === 'franxx-mistilteinn') {
+            ctx.fillStyle = isCorner ? '#360b20' : (tile.id % 2 === 0 ? '#300b1d' : '#190510');
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.strokeStyle = isCorner ? '#ff477e' : 'rgba(255, 110, 158, 0.56)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+            ctx.fillStyle = 'rgba(255, 43, 94, 0.78)';
+            ctx.fillRect(x + 4, y + TILE - 5, 2, 2);
+            ctx.fillStyle = 'rgba(92, 238, 255, 0.78)';
+            ctx.fillRect(x + TILE - 6, y + TILE - 5, 2, 2);
+          } else {
+            ctx.fillStyle = isCorner ? activeTheme.ui.btnBg : (tile.id % 2 === 0 ? b.light : b.dark);
+            ctx.fillRect(x, y, TILE, TILE);
+
+            // 16-bit bevel & border
+            ctx.strokeStyle = '#0c0912';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+          }
+
+          // District color band or corner banner
+          ctx.fillStyle = tile.color;
+          ctx.fillRect(x + 2, y + 2, TILE - 4, isCorner ? 14 : 11);
+          ctx.fillStyle = '#0c0912';
+          ctx.fillRect(x + 2, y + (isCorner ? 16 : 13), TILE - 4, 2);
+
+          // Ownership frame + 16-bit building sprite (with pop-up construction bounce!)
+          if (own) {
+            const ownerColor = game.players[own.owner].color;
+            ctx.strokeStyle = ownerColor;
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x + 3.5, y + 3.5, TILE - 7, TILE - 7);
+
+            const anim = buildAnims.find(a => a.tileId === tile.id);
+            let sx = 1, sy = 1;
+            if (anim) {
+              const p = Math.min(1, (now - anim.start) / anim.duration);
+              if (p < 0.45) {
+                const k = p / 0.45;
+                sy = 0.15 + k * 1.08;
+                sx = 1.32 - k * 0.42;
+              } else {
+                const k = (p - 0.45) / 0.55;
+                sy = 1.23 - k * 0.23;
+                sx = 0.90 + k * 0.10;
+              }
+            }
+            drawPixelBuilding(ctx, x + TILE / 2, y + TILE - 18, own.level, ownerColor, sx, sy);
+          }
+
+          // Festival x2 tag
+          if (game.festivalTile === tile.id) {
+            ctx.fillStyle = '#0c0912';
+            ctx.fillRect(x + 4, y + 16, 26, 11);
+            ctx.fillStyle = '#ffe066';
+            ctx.font = 'bold 9px Courier New, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('×2!', x + 17, y + 24);
+          }
+
+          // Portal target glow when human is picking a warp tile
+          if (phase === 'portal') {
+            ctx.fillStyle = `rgba(${aura.selectRgb}, 0.22)`;
+            ctx.fillRect(x + 3, y + 3, TILE - 6, TILE - 6);
+          }
+
+          // Debt liquidation highlight on current player's sellable tiles (while still short of cash)
+          if (phase === 'debt' && pendingDebt && game.players[game.turn].cash < pendingDebt.amount && own && own.owner === game.turn) {
+            ctx.fillStyle = 'rgba(255, 90, 95, 0.28)';
+            ctx.fillRect(x + 3, y + 3, TILE - 6, TILE - 6);
+            ctx.fillStyle = '#0c0912';
+            ctx.fillRect(x + 4, y + 16, TILE - 8, 12);
+            ctx.fillStyle = '#ffe066';
+            ctx.font = 'bold 8px Courier New, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('ขาย +¥' + AnimeRichman.calcPropertySellValue(tile, own.level), x + TILE / 2, y + 24);
+          }
+
+          // Tile label & price/rent
+          const textDark = !sm && !isCorner && tile.id % 2 === 0;
+          ctx.fillStyle = sm ? activeTheme.ui.cream : (textDark ? '#14101c' : '#fff8e8');
+          ctx.font = 'bold 9px Courier New, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tile.name.slice(0, 11), x + TILE / 2, y + (isCorner ? 27 : 22));
+
+          const subText = tile.type === 'property'
+            ? (own ? '¥' + AnimeRichman.calcRent(game, tile.id) : '¥' + tile.price)
+            : tile.sub;
+          ctx.fillStyle = own ? '#ffe066' : (sm ? activeTheme.ui.coord : (textDark ? '#3a2a1e' : '#dcd0f0'));
+          ctx.font = 'bold 9px Courier New, monospace';
+          ctx.fillText(subText, x + TILE / 2, y + TILE - 9);
+        }
+
+        // Draw stationary players grouped by tile
+        const byTile = {};
+        for (const p of game.players) {
+          if (p.bankrupt) continue;
+          if (walkAnim && walkAnim.playerId === p.id) continue;
+          if (!byTile[p.pos]) byTile[p.pos] = [];
+          byTile[p.pos].push(p);
+        }
+
+        const offsets = [
+          [[0, 2]],
+          [[-12, 3], [12, 3]],
+          [[-12, -5], [12, -5], [0, 9]],
+          [[-12, -5], [12, -5], [-12, 9], [12, 9]]
+        ];
+
+        for (const [tid, list] of Object.entries(byTile)) {
+          const { r, c } = AnimeRichman.tileToGrid(Number(tid));
+          const cx = c * TILE + TILE / 2;
+          const cy = r * TILE + TILE / 2 + 4;
+          const offs = offsets[Math.min(list.length, 4) - 1];
+          list.forEach((p, idx) => {
+            const [ox, oy] = offs[idx];
+            const isTurn = p.id === game.turn && game.winner === null;
+            const size = list.length === 1 ? 40 : 32;
+            const tx = cx + ox - size / 2;
+            const ty = cy + oy - size / 2;
+
+            // Player color base ring
+            ctx.fillStyle = '#0c0912';
+            ctx.fillRect(tx + 4, ty + size - 6, size - 8, 6);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(tx + 5, ty + size - 5, size - 10, 4);
+
+            drawSkinAvatar(ctx, p.skinId, tx, ty, size, {
+              animState: isTurn ? 'ready' : 'idle',
+              dir: playerFacing[p.id] || 'down',
+              fallbackColor: p.color
+            });
+
+            if (isTurn) {
+              // Theme-synced anime pointer arrow above active player
+              const ax = tx + size / 2;
+              const ay = Math.max(2, ty - 7);
+              for (let row = 0; row < 5; row++) {
+                const half = 5 - row;
+                ctx.fillStyle = '#0c0912';
+                ctx.fillRect(ax - half - 1, ay + row, (half + 1) * 2, 2);
+                ctx.fillStyle = row === 0 ? '#ffffff' : aura.selectMain;
+                ctx.fillRect(ax - half, ay + row + 1, half * 2, 1);
+              }
+            }
+          });
+        }
+
+        // Draw actively walking character on top
+        if (walkAnim) {
+          const p = game.players[walkAnim.playerId];
+          const fromG = AnimeRichman.tileToGrid(walkAnim.fromTile);
+          const toG = AnimeRichman.tileToGrid(walkAnim.toTile);
+          const u = walkAnim.stepProgress;
+          const px = (fromG.c + (toG.c - fromG.c) * u) * TILE + (TILE - 44) / 2;
+          const py = (fromG.r + (toG.r - fromG.r) * u) * TILE + (TILE - 44) / 2 + 2;
+          const arcY = Math.sin(u * Math.PI) * 14;
+
+          // Theme-synced anime sparkle trail behind walking character
+          for (let k = 1; k <= 2; k++) {
+            const tu = Math.max(0, u - k * 0.22);
+            const sx = (fromG.c + (toG.c - fromG.c) * tu) * TILE + TILE / 2;
+            const sy = (fromG.r + (toG.r - fromG.r) * tu) * TILE + TILE / 2 + 8;
+            ctx.fillStyle = `rgba(${aura.selectRgb}, ${(0.45 - k * 0.14).toFixed(2)})`;
+            ctx.fillRect(Math.round(sx - 2), Math.round(sy - 2), 5 - k, 5 - k);
+          }
+
+          ctx.fillStyle = 'rgba(12, 9, 18, 0.55)';
+          ctx.fillRect(px + 7, py + 39, 30, 5);
+          drawSkinAvatar(ctx, p.skinId, px, py, 44, {
+            animState: 'walk',
+            progress: u,
+            dir: walkAnim.dir,
+            arcY,
+            fallbackColor: p.color
+          });
+        }
+
+        // Construction VFX bursts & floating text on top of board
+        for (const anim of buildAnims) {
+          const p = Math.min(1, (now - anim.start) / anim.duration);
+          const { r, c } = AnimeRichman.tileToGrid(anim.tileId);
+          const cx = c * TILE + TILE / 2;
+          const cy = r * TILE + TILE - 22;
+
+          // Dust clouds & golden sparks bursting outward
+          const dirs = [[-1, -0.4], [1, -0.4], [-0.8, -1], [0.8, -1], [-1.1, 0.2], [1.1, 0.2], [0, -1.2], [0.3, -0.7]];
+          const dist = 6 + p * 26;
+          const sz = Math.max(2, Math.round(6 * (1 - p * 0.7)));
+          for (let i = 0; i < dirs.length; i++) {
+            const sx = Math.round(cx + dirs[i][0] * dist - sz / 2);
+            const sy = Math.round(cy + dirs[i][1] * dist - sz / 2);
+            ctx.fillStyle = '#0c0912';
+            ctx.fillRect(sx - 1, sy - 1, sz + 2, sz + 2);
+            ctx.fillStyle = i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? aura.selectMain : anim.color);
+            ctx.fillRect(sx, sy, sz, sz);
+          }
+
+          // Rising floating 16-bit badge ("BUILD!" / "LV UP!" / "★ LANDMARK!")
+          const fy = Math.max(12, cy - 16 - p * 22);
+          ctx.save();
+          ctx.globalAlpha = p < 0.75 ? 1 : (1 - p) / 0.25;
+          ctx.font = 'bold 11px Courier New, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0c0912';
+          ctx.fillText(anim.label, cx + 1, fy + 1);
+          ctx.fillText(anim.label, cx - 1, fy - 1);
+          ctx.fillStyle = aura.selectHi;
+          ctx.fillText(anim.label, cx, fy);
+          ctx.restore();
+        }
+      }
+
+      function renderSidebar() {
+        const listEl = document.getElementById('playerList');
+        listEl.innerHTML = '';
+        for (const p of game.players) {
+          const row = document.createElement('div');
+          row.className = 'player-row' +
+            (p.id === game.turn && game.winner === null ? ' active' : '') +
+            (p.bankrupt ? ' bankrupt' : '');
+
+          const dot = document.createElement('div');
+          dot.className = 'player-dot';
+          dot.style.background = p.color;
+          row.appendChild(dot);
+
+          const av = document.createElement('canvas');
+          av.width = 36; av.height = 36;
+          drawSkinAvatar(av.getContext('2d'), p.skinId, 0, 0, 36, { dir: 'down', fallbackColor: p.color });
+          row.appendChild(av);
+
+          const info = document.createElement('div');
+          info.className = 'player-info';
+          const badge = p.isCpu ? ' [CPU]' : '';
+          const jailTag = p.jailTurns > 0 ? ' 🏝️' : '';
+          info.innerHTML =
+            `<div class="player-name">${escapeHtml(p.name)}${badge}${jailTag}</div>` +
+            `<div class="player-skin">${escapeHtml(Chess16Skins.getSkinDisplayName(p.skinId))}</div>`;
+          row.appendChild(info);
+
+          const props = Object.values(game.ownership).filter(o => o.owner === p.id).length;
+          const monos = AnimeRichman.countMonopolies(game, p.id);
+          const skCount = Array.isArray(p.skills) ? p.skills.length : 0;
+          const stats = document.createElement('div');
+          stats.className = 'player-stats';
+          stats.innerHTML =
+            `<div class="player-cash">${p.bankrupt ? 'BANKRUPT' : '¥' + p.cash.toLocaleString()}</div>` +
+            `<div class="player-props">${props} ที่ดิน • ★${monos}/${AnimeRichman.MONOPOLY_SETS_TO_WIN} • 🎴${skCount}</div>`;
+          row.appendChild(stats);
+
+          listEl.appendChild(row);
+        }
+
+        const logEl = document.getElementById('eventLog');
+        logEl.innerHTML = game.log.map(l => `<div class="log-line">${escapeHtml(l)}</div>`).join('');
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function renderSkillBar(cur) {
+        const bar = document.getElementById('skillBar');
+        bar.innerHTML = '';
+        if (game.winner !== null || cur.isCpu || phase !== 'ready' || cur.jailTurns > 0) {
+          return;
+        }
+        const counts = {};
+        for (const id of (cur.skills || [])) counts[id] = (counts[id] || 0) + 1;
+        if (armedSkill && !counts[armedSkill]) armedSkill = null;
+
+        const ownedIds = AnimeRichman.DICE_SKILL_IDS.filter(id => counts[id] > 0);
+        if (ownedIds.length === 0) {
+          const empty = document.createElement('span');
+          empty.style.cssText = 'font-size:10px;color:var(--muted);';
+          empty.textContent = '🎴 การ์ดสกิลหมดแล้ว (ผ่าน START เพื่อรับเพิ่ม)';
+          bar.appendChild(empty);
+          return;
+        }
+        for (const id of ownedIds) {
+          const sk = AnimeRichman.DICE_SKILLS[id];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'skill-pill' + (armedSkill === id ? ' armed' : '');
+          btn.title = `${sk.label}: ${sk.desc}`;
+          btn.innerHTML = `🎴 ${escapeHtml(sk.short)} <span class="sk-cnt">×${counts[id]}</span>`;
+          btn.onclick = () => {
+            armedSkill = armedSkill === id ? null : id;
+            SFX.select();
+            renderHub();
+          };
+          bar.appendChild(btn);
+        }
+      }
+
+      function renderHub() {
+        const cur = game.players[game.turn];
+        const sm = getSpecialMode();
+        if (phase === 'debt' && pendingDebt) {
+          const debtMsg =
+            sm === 'csm-makima' ? 'CONTRACT BREACH // SELL PROPERTY TO OBEY' :
+            sm === 'csm-reze' ? 'FUSE CRITICAL // SELL BEFORE BOOM!' :
+            sm === 'violet-leiden' ? '✉ URGENT POSTAL DEBT // SELL TO SETTLE' :
+            sm === 'franxx-mistilteinn' ? '⚠ STAMPEDE DEBT // SELL TO STAY SYNCED!' :
+            'EMERGENCY: FUNDS CRITICAL // LIQUIDATE';
+          Chess16Themes.setSpecialAlert(true, debtMsg);
+        } else {
+          Chess16Themes.setSpecialAlert(false);
+        }
+        const lctx = document.getElementById('logoCanvas').getContext('2d');
+        lctx.clearRect(0, 0, 32, 32);
+        drawSkinAvatar(lctx, game.players[0].skinId, 0, 0, 32, { dir: 'down', fallbackColor: game.players[0].color });
+
+        const tctx = document.getElementById('turnAvatar').getContext('2d');
+        tctx.clearRect(0, 0, 44, 44);
+        drawSkinAvatar(tctx, cur.skinId, 0, 0, 44, {
+          animState: phase === 'ready' ? 'ready' : 'idle',
+          dir: 'down',
+          fallbackColor: cur.color
+        });
+        document.getElementById('hubTurnName').textContent = `${cur.name} (${Chess16Skins.getSkinDisplayName(cur.skinId)})`;
+        document.getElementById('hubTurnSub').textContent = `รอบที่ ${game.round} • เงินสด ¥${cur.cash.toLocaleString()}`;
+
+        renderSkillBar(cur);
+
+        const actionsEl = document.getElementById('hubActions');
+        actionsEl.innerHTML = '';
+        if (game.winner !== null) {
+          addActionBtn('New Game', true, startNewGame);
+          return;
+        }
+        if (cur.isCpu) {
+          const span = document.createElement('span');
+          span.style.cssText = 'font-size:11px;color:var(--muted);';
+          span.textContent = 'CPU กำลังดำเนินการ...';
+          actionsEl.appendChild(span);
+          return;
+        }
+
+        if (phase === 'ready') {
+          if (cur.jailTurns > 0) {
+            addActionBtn(`จ่ายประกัน ¥${AnimeRichman.BAIL_COST}`, true, () => {
+              if (cur.cash >= AnimeRichman.BAIL_COST) {
+                cur.cash -= AnimeRichman.BAIL_COST;
+                cur.jailTurns = 0;
+                game.log.push(`🔓 ${cur.name} จ่ายประกัน ¥${AnimeRichman.BAIL_COST} ออกจากเกาะ!`);
+                SFX.buy();
+                startRoll();
+              }
+            }, cur.cash < AnimeRichman.BAIL_COST);
+            addActionBtn('พัก 1 ตา', false, () => {
+              cur.jailTurns = 0;
+              game.log.push(`🏝️ ${cur.name} พักผ่อนครบ 1 ตา`);
+              finishTurn(false);
+            });
+          } else {
+            const sk = armedSkill && AnimeRichman.DICE_SKILLS[armedSkill];
+            const rollLbl = sk ? `🎲 ทอยลูกเต๋า + [${sk.label}]!` : '🎲 Roll Dice / ทอยลูกเต๋า';
+            addActionBtn(rollLbl, true, () => startRoll());
+          }
+        } else if (phase === 'debt' && pendingDebt) {
+          const canPay = cur.cash >= pendingDebt.amount;
+          const deficit = Math.max(0, pendingDebt.amount - cur.cash);
+          setHubMessage(
+            canPay ? 'เงินพอชำระหนี้แล้ว!' : pendingDebt.title,
+            canPay
+              ? `มีเงิน ¥${cur.cash.toLocaleString()} — กดชำระหนี้ ¥${pendingDebt.amount.toLocaleString()} เพื่อเล่นต่อ`
+              : `ต้องชำระ ¥${pendingDebt.amount.toLocaleString()} (ขาดอีก ¥${deficit.toLocaleString()}) — ขายที่ดินด้านล่างหรือคลิกบนบอร์ด`
+          );
+          if (canPay) {
+            addActionBtn(`💰 ชำระหนี้ ¥${pendingDebt.amount.toLocaleString()}`, true, () => {
+              const debt = pendingDebt;
+              pendingDebt = null;
+              boardCanvas.classList.remove('portal-pick');
+              const res = AnimeRichman.settleDebt(game, cur.id, debt.owedTo, debt.amount, debt.reason);
+              SFX.rent();
+              if (!res.bankrupt && debt.owedTo !== null && debt.owedTo !== undefined && debt.amount >= 1500) {
+                triggerRichmanCutIn(game.players[debt.owedTo], `💰 RENT ¥${debt.amount.toLocaleString()}!`);
+              }
+              finishTurn(game.lastDice && game.lastDice.isDouble);
+            });
+          }
+          const ownedIds = AnimeRichman.getPlayerPropertyIds(game, cur.id);
+          if (ownedIds.length > 0 && !canPay) {
+            const listWrap = document.createElement('div');
+            listWrap.className = 'debt-sell-list';
+            for (const tid of ownedIds) {
+              const t = AnimeRichman.BOARD_TILES[tid];
+              const val = AnimeRichman.calcPropertySellValue(t, game.ownership[tid].level);
+              const sbtn = document.createElement('button');
+              sbtn.type = 'button';
+              sbtn.textContent = `🏷️ ขาย ${t.name} +¥${val.toLocaleString()}`;
+              sbtn.onclick = () => {
+                AnimeRichman.sellProperty(game, cur.id, tid);
+                SFX.buy();
+                renderAll();
+              };
+              listWrap.appendChild(sbtn);
+            }
+            actionsEl.appendChild(listWrap);
+          }
+          if (!canPay) {
+            addActionBtn('🏳 ยอมล้มละลาย', false, () => {
+              const debt = pendingDebt;
+              pendingDebt = null;
+              boardCanvas.classList.remove('portal-pick');
+              if (debt.owedTo !== null && debt.owedTo !== undefined && cur.cash > 0) {
+                game.players[debt.owedTo].cash += cur.cash;
+              }
+              AnimeRichman.bankruptPlayer(game, cur.id);
+              finishTurn(false);
+            });
+          }
+        } else if (phase === 'decision' && pendingEvent) {
+          const ev = pendingEvent;
+          if (ev.kind === 'buy') {
+            addActionBtn(`ซื้อและสร้างบ้าน ¥${AnimeRichman.BOARD_TILES[ev.tileId].price.toLocaleString()}`, true, () => {
+              const tile = AnimeRichman.BOARD_TILES[ev.tileId];
+              const hadMono = AnimeRichman.hasFullGroup(game, cur.id, tile.group);
+              if (AnimeRichman.buyProperty(game, cur.id, ev.tileId)) {
+                triggerBuildEffect(ev.tileId, 'BUILD!', cur.color);
+                if (!hadMono && AnimeRichman.hasFullGroup(game, cur.id, tile.group)) {
+                  triggerRichmanCutIn(cur, '★ COLOR MONOPOLY!');
+                }
+              }
+              finishTurn(game.lastDice && game.lastDice.isDouble);
+            }, !ev.canAfford);
+            addActionBtn('ข้าม (Skip)', false, () => finishTurn(game.lastDice && game.lastDice.isDouble));
+          } else if (ev.kind === 'upgrade') {
+            if (ev.level < 3) {
+              addActionBtn(`สร้างอัปเกรด ¥${AnimeRichman.BOARD_TILES[ev.tileId].upgrade.toLocaleString()}`, true, () => {
+                if (AnimeRichman.upgradeProperty(game, cur.id, ev.tileId)) {
+                  const lv = game.ownership[ev.tileId].level;
+                  triggerBuildEffect(ev.tileId, lv === 3 ? '★ LANDMARK!' : `LV.${lv + 1}!`, cur.color);
+                  if (lv === 3) {
+                    triggerRichmanCutIn(cur, '★ LANDMARK BUILT!');
+                  }
+                }
+                finishTurn(game.lastDice && game.lastDice.isDouble);
+              }, !ev.canAfford);
+            }
+            addActionBtn('จบตา (OK)', false, () => finishTurn(game.lastDice && game.lastDice.isDouble));
+          } else if (ev.kind === 'rent') {
+            if (ev.canTakeover) {
+              addActionBtn(`เทกโอเวอร์ ¥${ev.takeoverCost.toLocaleString()}`, true, () => {
+                const tile = AnimeRichman.BOARD_TILES[ev.tileId];
+                const hadMono = AnimeRichman.hasFullGroup(game, cur.id, tile.group);
+                if (AnimeRichman.takeoverProperty(game, cur.id, ev.tileId)) {
+                  triggerBuildEffect(ev.tileId, 'TAKEOVER!', cur.color);
+                  const gotMono = !hadMono && AnimeRichman.hasFullGroup(game, cur.id, tile.group);
+                  triggerRichmanCutIn(cur, gotMono ? '★ MONOPOLY TAKEOVER!' : '⚡ TAKEOVER!');
+                }
+                finishTurn(game.lastDice && game.lastDice.isDouble);
+              });
+            }
+            addActionBtn('ตกลง (OK)', !ev.canTakeover, () => finishTurn(game.lastDice && game.lastDice.isDouble));
+          } else {
+            addActionBtn('ตกลง (OK)', true, () => finishTurn(game.lastDice && game.lastDice.isDouble));
+          }
+        } else if (phase === 'portal') {
+          addActionBtn('ข้าม (รับ +¥1,000)', false, () => {
+            boardCanvas.classList.remove('portal-pick');
+            cur.cash += 1000;
+            game.log.push(`✨ ${cur.name} รับโบนัสวาร์ปเกต +¥1,000`);
+            SFX.buy();
+            finishTurn(game.lastDice && game.lastDice.isDouble);
+          });
+        }
+      }
+
+      function addActionBtn(label, primary, onClick, disabled) {
+        const btn = document.createElement('button');
+        btn.textContent = label;
+        if (primary) btn.className = 'active';
+        btn.disabled = !!disabled;
+        btn.onclick = onClick;
+        document.getElementById('hubActions').appendChild(btn);
+      }
+
+      function renderAll() {
+        renderBoard();
+        renderSidebar();
+        renderHub();
+      }
+
+      // Dice roll -> smooth tile-by-tile 4-direction walk animation -> resolve landing
+      function startRoll(forcedSkill) {
+        if (phase !== 'ready' || game.winner !== null) return;
+        const cur = game.players[game.turn];
+        const reqSkill = forcedSkill !== undefined ? forcedSkill : armedSkill;
+        let usedSkill = null;
+        if (reqSkill && AnimeRichman.consumeSkill(game, cur.id, reqSkill)) {
+          usedSkill = reqSkill;
+          const sk = AnimeRichman.DICE_SKILLS[usedSkill];
+          triggerRichmanCutIn(cur, `🎲 SKILL: ${sk.label}!`);
+        }
+        armedSkill = null;
+        phase = 'rolling';
+        renderAll();
+        const d1El = document.getElementById('die1');
+        const d2El = document.getElementById('die2');
+        d1El.classList.remove('double');
+        d2El.classList.remove('double');
+        let ticks = 0;
+
+        diceTimer = setInterval(() => {
+          ticks++;
+          d1El.textContent = String(Math.floor(Math.random() * 6) + 1);
+          d2El.textContent = String(Math.floor(Math.random() * 6) + 1);
+          SFX.dice();
+          if (ticks >= 8) {
+            clearInterval(diceTimer);
+            diceTimer = null;
+            const roll = AnimeRichman.rollDice(undefined, usedSkill);
+            game.lastDice = roll;
+            d1El.textContent = String(roll.d1);
+            d2El.textContent = String(roll.d2);
+            if (roll.isDouble) { d1El.classList.add('double'); d2El.classList.add('double'); }
+            const modTag = roll.mod > 0 ? ' (+1)' : (roll.mod < 0 ? ' (-1)' : '');
+            const skTag = roll.skillUsed ? ` [${AnimeRichman.DICE_SKILLS[roll.skillUsed].label}]` : '';
+            setHubMessage(
+              `ทอยได้ ${roll.d1} + ${roll.d2}${modTag} = ${roll.total}!${skTag}`,
+              roll.isDouble ? 'ดับเบิล! ได้ทอยต่อหลังจบตา' : `${cur.name} กำลังเดิน...`
+            );
+            animateWalk(cur.id, roll.total, () => handleArrival(cur.id));
+          }
+        }, 65);
+      }
+
+      function animateWalk(playerId, steps, onDone) {
+        if (steps <= 0) { onDone(); return; }
+        phase = 'walking';
+        let remaining = steps;
+        const p = game.players[playerId];
+        let curTile = p.pos;
+
+        const nextStep = () => {
+          const fromTile = curTile;
+          const toTile = (curTile + 1) % AnimeRichman.BOARD_SIZE;
+          const dir = AnimeRichman.stepDirection(fromTile);
+          playerFacing[playerId] = dir;
+          const stepStart = performance.now();
+          const stepMs = 175;
+          SFX.step();
+
+          walkAnim = { playerId, fromTile, toTile, dir, stepProgress: 0, rafId: null };
+          const frame = (now) => {
+            if (!walkAnim) return;
+            const u = Math.min(1, (now - stepStart) / stepMs);
+            walkAnim.stepProgress = u;
+            renderBoard();
+            if (u < 1) {
+              walkAnim.rafId = requestAnimationFrame(frame);
+            } else {
+              curTile = toTile;
+              AnimeRichman.movePlayerBy(game, playerId, 1);
+              remaining--;
+              renderSidebar();
+              if (remaining > 0) {
+                nextStep();
+              } else {
+                walkAnim = null;
+                renderAll();
+                onDone();
+              }
+            }
+          };
+          walkAnim.rafId = requestAnimationFrame(frame);
+        };
+        nextStep();
+      }
+
+      function handleArrival(playerId) {
+        const cur = game.players[playerId];
+        const ev = AnimeRichman.resolveLanding(game, playerId);
+        pendingEvent = ev;
+
+        if (game.winner !== null) {
+          showVictory();
+          return;
+        }
+
+        if (ev.kind === 'chance' && ev.card) {
+          setHubMessage(ev.title, ev.text);
+          if (ev.card.moveSteps) {
+            renderAll();
+            setTimeout(() => animateWalk(playerId, ev.card.moveSteps, () => handleArrival(playerId)), 550);
+            return;
+          }
+          if (ev.card.warpTo !== undefined) {
+            const N = AnimeRichman.BOARD_SIZE;
+            const dist = (ev.card.warpTo - cur.pos + N) % N || N;
+            renderAll();
+            setTimeout(() => animateWalk(playerId, dist, () => handleArrival(playerId)), 550);
+            return;
+          }
+        }
+
+        if (ev.kind === 'debt') {
+          SFX.rent();
+          if (cur.isCpu) {
+            phase = 'decision';
+            setHubMessage(ev.title, `${cur.name} กำลังขายที่ดินเพื่อชำระหนี้...`);
+            renderAll();
+            cpuTimer = setTimeout(() => {
+              const sold = AnimeRichman.autoLiquidateForDebt(game, cur.id, ev.amount);
+              const res = AnimeRichman.settleDebt(game, cur.id, ev.owedTo, ev.amount, ev.reason);
+              if (!res.bankrupt && ev.owedTo !== null && ev.owedTo !== undefined && ev.amount >= 1500) {
+                triggerRichmanCutIn(game.players[ev.owedTo], `💰 RENT ¥${ev.amount.toLocaleString()}!`);
+              }
+              if (sold.length > 0) {
+                setHubMessage(`${cur.name} ขายที่ดินรอดล้มละลาย!`, `ขาย ${sold.map(s => s.name).join(', ')} ชำระหนี้ ¥${ev.amount.toLocaleString()}`);
+              }
+              finishTurn(game.lastDice && game.lastDice.isDouble);
+            }, 850);
+          } else {
+            pendingDebt = ev;
+            phase = 'debt';
+            boardCanvas.classList.add('portal-pick');
+            renderAll();
+          }
+          return;
+        }
+
+        if (ev.kind === 'rent') {
+          SFX.rent();
+          if (ev.rentPaid >= 1500 && ev.ownerId !== undefined) {
+            triggerRichmanCutIn(game.players[ev.ownerId], `💰 RENT ¥${ev.rentPaid.toLocaleString()}!`);
+          }
+        }
+        setHubMessage(ev.title, ev.text);
+
+        if (ev.kind === 'portal') {
+          if (cur.isCpu) {
+            phase = 'decision';
+            renderAll();
+            cpuTimer = setTimeout(() => {
+              const target = AnimeRichman.pickCpuPortalTile(game, cur.id);
+              const N = AnimeRichman.BOARD_SIZE;
+              const dist = (target - cur.pos + N) % N;
+              if (dist > 0) {
+                animateWalk(cur.id, dist, () => handleArrival(cur.id));
+              } else {
+                finishTurn(game.lastDice && game.lastDice.isDouble);
+              }
+            }, 650);
+          } else {
+            phase = 'portal';
+            boardCanvas.classList.add('portal-pick');
+            renderAll();
+          }
+          return;
+        }
+
+        if (cur.isCpu) {
+          phase = 'decision';
+          renderAll();
+          cpuTimer = setTimeout(() => {
+            if (ev.kind === 'buy' && ev.canAfford && cur.cash - AnimeRichman.BOARD_TILES[ev.tileId].price >= 1200) {
+              const tile = AnimeRichman.BOARD_TILES[ev.tileId];
+              const hadMono = AnimeRichman.hasFullGroup(game, cur.id, tile.group);
+              if (AnimeRichman.buyProperty(game, cur.id, ev.tileId)) {
+                triggerBuildEffect(ev.tileId, 'BUILD!', cur.color);
+                if (!hadMono && AnimeRichman.hasFullGroup(game, cur.id, tile.group)) {
+                  triggerRichmanCutIn(cur, '★ COLOR MONOPOLY!');
+                }
+              }
+            } else if (ev.kind === 'upgrade' && ev.canAfford && cur.cash >= 3000) {
+              if (AnimeRichman.upgradeProperty(game, cur.id, ev.tileId)) {
+                const lv = game.ownership[ev.tileId].level;
+                triggerBuildEffect(ev.tileId, lv === 3 ? '★ LANDMARK!' : `LV.${lv + 1}!`, cur.color);
+                if (lv === 3) {
+                  triggerRichmanCutIn(cur, '★ LANDMARK BUILT!');
+                }
+              }
+            } else if (ev.kind === 'rent' && ev.canTakeover && cur.cash - ev.takeoverCost >= 2500) {
+              const tile = AnimeRichman.BOARD_TILES[ev.tileId];
+              const hadMono = AnimeRichman.hasFullGroup(game, cur.id, tile.group);
+              if (AnimeRichman.takeoverProperty(game, cur.id, ev.tileId)) {
+                triggerBuildEffect(ev.tileId, 'TAKEOVER!', cur.color);
+                const gotMono = !hadMono && AnimeRichman.hasFullGroup(game, cur.id, tile.group);
+                triggerRichmanCutIn(cur, gotMono ? '★ MONOPOLY TAKEOVER!' : '⚡ TAKEOVER!');
+              }
+            }
+            finishTurn(game.lastDice && game.lastDice.isDouble);
+          }, 700);
+        } else {
+          phase = 'decision';
+          renderAll();
+        }
+      }
+
+      function finishTurn(wasDouble) {
+        boardCanvas.classList.remove('portal-pick');
+        pendingEvent = null;
+        pendingDebt = null;
+        armedSkill = null;
+        if (AnimeRichman.checkWinner(game) !== null) {
+          showVictory();
+          return;
+        }
+        AnimeRichman.advanceTurn(game, !!wasDouble);
+        phase = 'ready';
+        const next = game.players[game.turn];
+        setHubMessage(`ตาของ ${next.name}`, next.jailTurns > 0 ? 'กำลังติดเกาะพักร้อน' : 'พร้อมทอยลูกเต๋า!');
+        renderAll();
+        maybeScheduleCpu();
+      }
+
+      function maybeScheduleCpu() {
+        if (game.winner !== null) return;
+        const cur = game.players[game.turn];
+        if (!cur.isCpu || phase !== 'ready') return;
+        cpuTimer = setTimeout(() => {
+          if (cur.jailTurns > 0) {
+            if (cur.cash >= 2500) {
+              cur.cash -= AnimeRichman.BAIL_COST;
+              cur.jailTurns = 0;
+              game.log.push(`🔓 ${cur.name} จ่ายประกัน ¥${AnimeRichman.BAIL_COST}`);
+              startRoll(null);
+            } else {
+              cur.jailTurns = 0;
+              game.log.push(`🏝️ ${cur.name} พักผ่อนครบ 1 ตา`);
+              finishTurn(false);
+            }
+          } else {
+            const cpuSk = AnimeRichman.pickCpuSkill(game, cur.id);
+            startRoll(cpuSk);
+          }
+        }, 650);
+      }
+
+      // Click tile on board during Warp Gate portal mode or Debt liquidation sell mode
+      boardCanvas.addEventListener('click', (e) => {
+        if (phase !== 'portal' && phase !== 'debt') return;
+        const rect = boardCanvas.getBoundingClientRect();
+        const col = Math.floor(((e.clientX - rect.left) / rect.width) * GRID_N);
+        const row = Math.floor(((e.clientY - rect.top) / rect.height) * GRID_N);
+        const target = AnimeRichman.BOARD_TILES.find(t => {
+          const g = AnimeRichman.tileToGrid(t.id);
+          return g.r === row && g.c === col;
+        });
+        if (!target) return;
+        const cur = game.players[game.turn];
+        if (phase === 'debt' && pendingDebt) {
+          const own = game.ownership[target.id];
+          if (own && own.owner === cur.id && cur.cash < pendingDebt.amount) {
+            AnimeRichman.sellProperty(game, cur.id, target.id);
+            SFX.buy();
+            renderAll();
+          }
+          return;
+        }
+        boardCanvas.classList.remove('portal-pick');
+        const N = AnimeRichman.BOARD_SIZE;
+        const dist = (target.id - cur.pos + N) % N;
+        if (dist === 0) {
+          finishTurn(game.lastDice && game.lastDice.isDouble);
+        } else {
+          setHubMessage('วาร์ป!', `${cur.name} มุ่งหน้าไป ${target.name}!`);
+          animateWalk(cur.id, dist, () => handleArrival(cur.id));
+        }
+      });
+
+      // Victory cinematic: enlarged winner skin + continuous raining banknotes & coins until user stops
+      let winRenderState = null;
+
+      function drawVictoryFrame(now) {
+        if (!winRenderState) return;
+        const { wCanvas, wctx, winner, skinName, particles, start } = winRenderState;
+        const W = wCanvas.width, H = wCanvas.height;
+        const sec = (now - start) / 1000;
+        const aura = activeTheme.aura;
+
+        wctx.imageSmoothingEnabled = false;
+        wctx.fillStyle = activeTheme.ui.panelDark;
+        wctx.fillRect(0, 0, W, H);
+
+        // Radiating anime celebration speed-lines
+        wctx.save();
+        wctx.translate(W / 2, H / 2 - 12);
+        for (let i = 0; i < 24; i++) {
+          const ang = (i / 24) * Math.PI * 2 + (winRainActive ? sec * 0.45 : 0);
+          wctx.strokeStyle = i % 2 === 0 ? `rgba(${aura.selectRgb}, 0.24)` : `rgba(${aura.hoverRgb}, 0.16)`;
+          wctx.lineWidth = i % 3 === 0 ? 5 : 2;
+          wctx.beginPath();
+          wctx.moveTo(Math.cos(ang) * 48, Math.sin(ang) * 48);
+          wctx.lineTo(Math.cos(ang) * 380, Math.sin(ang) * 380);
+          wctx.stroke();
+        }
+        wctx.restore();
+
+        // Spotlight halo behind enlarged winner skin
+        const haloR = 82 + (winRainActive ? Math.sin(sec * 5) * 6 : 0);
+        wctx.fillStyle = `rgba(${aura.selectRgb}, 0.24)`;
+        wctx.beginPath();
+        wctx.arc(W / 2, 134, haloR, 0, Math.PI * 2);
+        wctx.fill();
+
+        // Enlarged 144x144 winner character skin (zoom-in + continuous victory bounce)
+        const intro = Math.min(1, sec / 0.55);
+        const scale = 0.45 + 0.55 * (1 - Math.pow(1 - intro, 3));
+        const size = Math.round(144 * scale);
+        const bounce = winRainActive ? Math.abs(Math.sin(sec * 5.2)) * 14 : 0;
+        drawSkinAvatar(wctx, winner.skinId, W / 2 - size / 2, 148 - size / 2 - 14, size, {
+          animState: winRainActive ? 'jump' : 'idle',
+          progress: (sec * 1.4) % 1,
+          dir: 'down',
+          arcY: bounce,
+          fallbackColor: winner.color
+        });
+
+        // Continuous raining 16-bit banknotes (¥) & spinning golden coins until stopped
+        if (winRainActive) {
+          for (const m of particles) {
+            m.y += m.vy;
+            m.x += Math.sin(sec * m.swayFreq + m.phase) * m.swayAmp;
+            m.rot += m.vrot;
+            if (m.y > H + 20) {
+              m.y = -20 - Math.random() * 40;
+              m.x = Math.random() * W;
+            }
+            wctx.save();
+            wctx.translate(Math.round(m.x), Math.round(m.y));
+            if (m.kind === 'bill') {
+              wctx.rotate(Math.sin(m.rot) * 0.45);
+              wctx.fillStyle = '#0c0912';
+              wctx.fillRect(-10, -6, 20, 12);
+              wctx.fillStyle = m.gold ? '#f2c14e' : '#58b878';
+              wctx.fillRect(-9, -5, 18, 10);
+              wctx.fillStyle = m.gold ? '#fff2a6' : '#a8f0c0';
+              wctx.fillRect(-6, -3, 12, 6);
+              wctx.fillStyle = '#14101c';
+              wctx.font = 'bold 8px Courier New, monospace';
+              wctx.textAlign = 'center';
+              wctx.textBaseline = 'middle';
+              wctx.fillText('¥', 0, 1);
+            } else {
+              // Spinning pixel gold coin
+              const cw = Math.max(2, Math.round(Math.abs(Math.cos(m.rot * 2)) * 10));
+              wctx.fillStyle = '#0c0912';
+              wctx.fillRect(-cw / 2 - 1, -6, cw + 2, 12);
+              wctx.fillStyle = '#f2c14e';
+              wctx.fillRect(-cw / 2, -5, cw, 10);
+              if (cw >= 5) {
+                wctx.fillStyle = '#fff8c4';
+                wctx.fillRect(-cw / 2 + 1, -3, Math.max(1, cw - 4), 6);
+              }
+            }
+            wctx.restore();
+          }
+        }
+
+        // Winner nameplate & cash banner
+        const label = `★ ${winner.name} • ${skinName} ★`;
+        wctx.font = 'bold 14px Courier New, monospace';
+        const bw = Math.min(W - 24, Math.ceil(wctx.measureText(label).width) + 24);
+        wctx.fillStyle = '#09060e';
+        wctx.fillRect(W / 2 - bw / 2 - 2, 244, bw + 4, 28);
+        wctx.fillStyle = aura.selectMain;
+        wctx.fillRect(W / 2 - bw / 2 - 1, 245, bw + 2, 26);
+        wctx.fillStyle = activeTheme.ui.panelDark;
+        wctx.fillRect(W / 2 - bw / 2 + 1, 247, bw - 2, 22);
+        wctx.fillStyle = aura.selectHi;
+        wctx.textAlign = 'center';
+        wctx.textBaseline = 'middle';
+        wctx.fillText(label, W / 2, 259);
+
+        wctx.fillStyle = activeTheme.ui.cream;
+        wctx.font = 'bold 12px Courier New, monospace';
+        wctx.fillText(
+          `เงินสดคงเหลือ ¥${winner.cash.toLocaleString()}` + (winRainActive ? ' • เงินโปรยต่อเนื่อง!' : ' • หยุดโปรยเงินแล้ว'),
+          W / 2,
+          294
+        );
+
+        if (winRainActive) {
+          winAnimRaf = requestAnimationFrame(drawVictoryFrame);
+        } else {
+          winAnimRaf = null;
+        }
+      }
+
+      function showVictory() {
+        if (typeof AnimeCutIn !== 'undefined') AnimeCutIn.clear();
+        phase = 'gameover';
+        renderAll();
+        SFX.win();
+        const winner = game.players[game.winner];
+        const skinName = Chess16Skins.getSkinDisplayName(winner.skinId);
+        document.getElementById('winSub').textContent = `${winner.name} (${skinName}) — ${game.winReason}`;
+        document.getElementById('winOverlay').classList.add('open');
+
+        const wCanvas = document.getElementById('winCanvas');
+        const wctx = wCanvas.getContext('2d');
+        const particles = Array.from({ length: 52 }, (_, i) => ({
+          kind: i % 3 === 0 ? 'coin' : 'bill',
+          gold: i % 5 === 0,
+          x: Math.random() * wCanvas.width,
+          y: -Math.random() * wCanvas.height,
+          vy: 1.6 + Math.random() * 2.2,
+          swayAmp: 0.4 + Math.random() * 1.1,
+          swayFreq: 1.5 + Math.random() * 2.5,
+          phase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          vrot: 0.04 + Math.random() * 0.06
+        }));
+
+        winRenderState = { wCanvas, wctx, winner, skinName, particles, start: performance.now() };
+        winRainActive = true;
+        const btnStop = document.getElementById('btnWinStopRain');
+        btnStop.textContent = '⏸ หยุดโปรยเงิน';
+        btnStop.classList.add('active');
+        if (winAnimRaf) cancelAnimationFrame(winAnimRaf);
+        winAnimRaf = requestAnimationFrame(drawVictoryFrame);
+      }
+
+      // Players & Shared Skin Picker Modal (reuses Chess16Skins.getSkinGroups!)
+      const setupOverlay = document.getElementById('setupOverlay');
+
+      function renderSetupModal() {
+        for (const n of [2, 3, 4]) {
+          document.getElementById('btnCount' + n).classList.toggle('active', draftSetup.count === n);
+        }
+        if (editSlotIdx >= draftSetup.count) editSlotIdx = 0;
+
+        const slotsEl = document.getElementById('setupSlots');
+        slotsEl.innerHTML = '';
+        for (let i = 0; i < draftSetup.count; i++) {
+          const p = draftSetup.players[i];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'slot-card' + (i === editSlotIdx ? ' active' : '');
+
+          const c = document.createElement('canvas');
+          c.width = 40; c.height = 40;
+          drawSkinAvatar(c.getContext('2d'), p.skinId, 0, 0, 40, { dir: 'down', fallbackColor: AnimeRichman.PLAYER_COLORS[i] });
+          btn.appendChild(c);
+
+          const nm = document.createElement('div');
+          nm.style.cssText = 'font-size:11px;font-weight:bold;color:var(--cream);';
+          nm.textContent = p.name;
+          btn.appendChild(nm);
+
+          const mt = document.createElement('div');
+          mt.className = 'slot-meta';
+          mt.textContent = (p.isCpu ? 'CPU • ' : 'Human • ') + Chess16Skins.getSkinDisplayName(p.skinId);
+          btn.appendChild(mt);
+
+          btn.onclick = () => { editSlotIdx = i; SFX.select(); renderSetupModal(); };
+          slotsEl.appendChild(btn);
+        }
+
+        // Player name + Human/CPU toggle bar
+        const curP = draftSetup.players[editSlotIdx];
+        const editBar = document.getElementById('setupEditBar');
+        editBar.innerHTML = '';
+        const lbl = document.createElement('span');
+        lbl.style.color = 'var(--gold)';
+        lbl.textContent = `ตั้งค่า P${editSlotIdx + 1}:`;
+        editBar.appendChild(lbl);
+
+        const inp = document.createElement('input');
+        inp.value = curP.name;
+        inp.maxLength = 16;
+        inp.oninput = () => { curP.name = inp.value || `Player ${editSlotIdx + 1}`; };
+        editBar.appendChild(inp);
+
+        const btnHuman = document.createElement('button');
+        btnHuman.textContent = 'Human';
+        if (!curP.isCpu) btnHuman.className = 'active';
+        btnHuman.onclick = () => { curP.isCpu = false; SFX.select(); renderSetupModal(); };
+        editBar.appendChild(btnHuman);
+
+        const btnCpu = document.createElement('button');
+        btnCpu.textContent = 'CPU';
+        if (curP.isCpu) btnCpu.className = 'active';
+        btnCpu.onclick = () => { curP.isCpu = true; SFX.select(); renderSetupModal(); };
+        editBar.appendChild(btnCpu);
+
+        // Visual Skin Gallery pulled directly from shared Chess16Skins.getSkinGroups()
+        const gallery = document.getElementById('setupGallery');
+        gallery.innerHTML = '';
+        for (const group of Chess16Skins.getSkinGroups()) {
+          const h = document.createElement('div');
+          h.className = 'skin-group-title';
+          h.textContent = group.label || 'Default / เดี่ยว';
+          gallery.appendChild(h);
+
+          const cards = document.createElement('div');
+          cards.className = 'skin-cards';
+          for (const item of group.items) {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'skin-card' + (curP.skinId === item.id ? ' equipped' : '');
+
+            const c = document.createElement('canvas');
+            c.width = 48; c.height = 48;
+            drawSkinAvatar(c.getContext('2d'), item.id, 0, 0, 48, { dir: 'down', fallbackColor: AnimeRichman.PLAYER_COLORS[editSlotIdx] });
+            card.appendChild(c);
+
+            const nEl = document.createElement('div');
+            nEl.className = 'skin-card-name';
+            nEl.textContent = item.label;
+            card.appendChild(nEl);
+
+            card.onclick = () => {
+              curP.skinId = item.id;
+              SFX.select();
+              renderSetupModal();
+            };
+            cards.appendChild(card);
+          }
+          gallery.appendChild(cards);
+        }
+      }
+
+      document.getElementById('btnSetup').onclick = () => {
+        draftSetup = JSON.parse(JSON.stringify(setupConfig));
+        editSlotIdx = 0;
+        renderSetupModal();
+        setupOverlay.classList.add('open');
+      };
+      for (const n of [2, 3, 4]) {
+        document.getElementById('btnCount' + n).onclick = () => {
+          draftSetup.count = n;
+          SFX.select();
+          renderSetupModal();
+        };
+      }
+      document.getElementById('btnSetupCancel').onclick = () => setupOverlay.classList.remove('open');
+      document.getElementById('btnSetupApply').onclick = () => {
+        setupConfig = draftSetup;
+        saveSetup();
+        setupOverlay.classList.remove('open');
+        startNewGame();
+      };
+      setupOverlay.addEventListener('click', (e) => { if (e.target === setupOverlay) setupOverlay.classList.remove('open'); });
+
+      document.getElementById('btnSfx').onclick = (e) => {
+        sfxEnabled = !sfxEnabled;
+        e.target.textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+        e.target.classList.toggle('active', sfxEnabled);
+      };
+      document.getElementById('btnTestWin').onclick = () => {
+        cancelTimers();
+        if (typeof AnimeCutIn !== 'undefined') AnimeCutIn.clear();
+        boardCanvas.classList.remove('portal-pick');
+        pendingEvent = null;
+        pendingDebt = null;
+        armedSkill = null;
+        game.winner = 0;
+        game.winReason = 'โหมดทดสอบฉากชนะ (Test Win)!';
+        showVictory();
+      };
+      document.getElementById('btnNew').onclick = startNewGame;
+      document.getElementById('btnWinStopRain').onclick = (e) => {
+        if (!winRenderState) return;
+        winRainActive = !winRainActive;
+        e.target.textContent = winRainActive ? '⏸ หยุดโปรยเงิน' : '▶ โปรยเงินต่อ';
+        e.target.classList.toggle('active', winRainActive);
+        if (winRainActive) {
+          if (!winAnimRaf) winAnimRaf = requestAnimationFrame(drawVictoryFrame);
+        } else {
+          if (winAnimRaf) { cancelAnimationFrame(winAnimRaf); winAnimRaf = null; }
+          drawVictoryFrame(performance.now());
+        }
+      };
+      document.getElementById('btnWinClose').onclick = () => {
+        winRainActive = false;
+        if (winAnimRaf) { cancelAnimationFrame(winAnimRaf); winAnimRaf = null; }
+        document.getElementById('winOverlay').classList.remove('open');
+      };
+      document.getElementById('btnWinNew').onclick = startNewGame;
+
+      applyTheme(activeTheme.id, false);
+      startNewGame();
+    })();
+  </script>
+</body>
+</html>

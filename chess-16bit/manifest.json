@@ -1,0 +1,45 @@
+{
+  "name": "16-Bit Anime Chess & Richman",
+  "short_name": "16-Bit Anime",
+  "description": "หมากรุกสากลและเกมเศรษฐีสไตอนิเมะ 16 บิต พร้อมสกินตัวละคร ธีมพิเศษ และคัตอิน — เล่นออฟไลน์ได้ 100%",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14101c",
+  "theme_color": "#14101c",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "16-Bit Chess",
+      "short_name": "Chess",
+      "url": "./index.html",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "เกมเศรษฐี Anime",
+      "short_name": "Richman",
+      "url": "./richman.html",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

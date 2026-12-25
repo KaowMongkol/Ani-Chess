@@ -1,0 +1,4610 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14101c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="16-Bit Anime" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>16-BIT CHESS — หมากรุกสากล</title>
+  <style>
+    :root {
+      --bg: #14101c;
+      --panel: rgba(35, 28, 48, 0.94);
+      --panel-dark: #191324;
+      --border-light: #6b5882;
+      --border-dark: #0c0912;
+      --gold: #f2c14e;
+      --cream: #f4ebd0;
+      --muted: #a699b8;
+      --btn-bg: #372c4b;
+      --btn-hover: #473961;
+      --frame: #3b281c;
+      --frame-hi: #6e4e37;
+      --frame-sh: #24160e;
+      --coord: #d8c094;
+      --aura-rgb: 255, 224, 110;
+      --aura-main: #f2c14e;
+      --aura-hi: #fff2a6;
+      --hover-color: #d9a8ff;
+      --hover-rgb: 217, 168, 255;
+      --card-active-top: #754920;
+      --card-active-bot: #3d1f38;
+      --btn-active-top: #b88228;
+      --btn-active-bot: #7a4f16;
+      --btn-active-text: #fff8dc;
+      --red: #d94854;
+      --green: #58b878;
+    }
+
+    * { box-sizing: border-box; image-rendering: pixelated; }
+    html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+
+    #bgScene {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: -1;
+      pointer-events: none;
+      image-rendering: pixelated;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      user-select: none;
+    }
+
+    .pixel-box {
+      background: var(--panel);
+      border: 4px solid var(--border-dark);
+      box-shadow:
+        inset 3px 3px 0 var(--border-light),
+        inset -3px -3px 0 var(--panel-dark),
+        0 0 18px rgba(var(--aura-rgb), 0.16),
+        0 6px 0 #09060e;
+      backdrop-filter: blur(2px);
+    }
+
+    .header {
+      width: 100%;
+      max-width: 860px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--gold);
+      text-shadow: 2px 2px 0 #0c0912;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .theme-select, .nav-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--cream);
+      background: var(--btn-bg);
+      border: 3px solid var(--border-dark);
+      box-shadow:
+        inset 2px 2px 0 var(--border-light),
+        inset -2px -2px 0 var(--panel-dark),
+        0 3px 0 #09060e;
+      padding: 6px 10px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      touch-action: manipulation;
+    }
+
+    button { text-transform: uppercase; }
+    .theme-select { padding: 5px 8px; color-scheme: dark; }
+    .theme-select option { background-color: var(--panel-dark); color: var(--cream); }
+    .theme-select optgroup { background-color: var(--bg); color: var(--gold); font-weight: bold; }
+    button:hover, .theme-select:hover, .nav-btn:hover { background: var(--btn-hover); }
+    button:active {
+      transform: translateY(2px);
+      box-shadow: inset 2px 2px 0 var(--panel-dark), 0 1px 0 #09060e;
+    }
+    @keyframes animePulse {
+      0%, 100% {
+        box-shadow:
+          inset 2px 2px 0 var(--aura-hi),
+          inset -2px -2px 0 var(--panel-dark),
+          0 0 10px rgba(var(--aura-rgb), 0.55),
+          0 3px 0 #09060e;
+      }
+      50% {
+        box-shadow:
+          inset 2px 2px 0 #ffffff,
+          inset -2px -2px 0 var(--panel-dark),
+          0 0 18px rgba(var(--aura-rgb), 0.92),
+          0 3px 0 #09060e;
+      }
+    }
+
+    button.active {
+      background: linear-gradient(180deg, var(--btn-active-top) 0%, var(--btn-active-bot) 100%);
+      color: var(--btn-active-text);
+      border-color: var(--aura-main);
+      box-shadow:
+        inset 2px 2px 0 var(--aura-hi),
+        inset -2px -2px 0 var(--panel-dark),
+        0 0 10px rgba(var(--aura-rgb), 0.45),
+        0 3px 0 #09060e;
+    }
+
+    .layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-start;
+      justify-content: center;
+      width: 100%;
+      max-width: 860px;
+    }
+
+    .board-frame {
+      padding: 14px;
+      background: var(--frame);
+      border: 4px solid var(--border-dark);
+      box-shadow:
+        inset 3px 3px 0 var(--frame-hi),
+        inset -3px -3px 0 var(--frame-sh),
+        0 0 26px rgba(var(--aura-rgb), 0.24),
+        0 8px 0 #09060e;
+      position: relative;
+    }
+
+    .board-grid-wrap {
+      display: grid;
+      grid-template-columns: 18px auto;
+      grid-template-rows: auto 18px;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .ranks {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      height: 100%;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--coord);
+      text-align: center;
+      text-shadow: 1px 1px 0 #0c0912;
+    }
+
+    .files {
+      grid-column: 2;
+      display: flex;
+      justify-content: space-around;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--coord);
+      text-shadow: 1px 1px 0 #0c0912;
+    }
+
+    canvas#board {
+      display: block;
+      width: min(512px, 82vw);
+      height: min(512px, 82vw);
+      border: 4px solid #0c0912;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .sidebar {
+      width: 260px;
+      flex: 1 1 240px;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      padding: 12px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--gold);
+      margin-bottom: 8px;
+      border-bottom: 2px solid var(--panel-dark);
+      padding-bottom: 4px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .status-banner {
+      font-size: 14px;
+      font-weight: bold;
+      padding: 8px;
+      background: var(--panel-dark);
+      border: 2px solid #0c0912;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .status-banner.check { color: var(--red); border-color: var(--red); }
+    .status-banner.win { color: var(--gold); border-color: var(--gold); }
+    .status-banner.draw { color: var(--green); border-color: var(--green); }
+
+    .captured-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      min-height: 28px;
+      gap: 2px;
+      background: var(--panel-dark);
+      padding: 4px 6px;
+      border: 2px solid #0c0912;
+      margin-bottom: 6px;
+    }
+
+    .captured-row:last-child { margin-bottom: 0; }
+
+    .move-list {
+      height: 210px;
+      overflow-y: auto;
+      background: var(--panel-dark);
+      border: 2px solid #0c0912;
+      padding: 6px 8px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .move-row {
+      display: grid;
+      grid-template-columns: 32px 1fr 1fr;
+      gap: 4px;
+    }
+
+    .move-num { color: var(--muted); }
+
+    .promo-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 7, 16, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .promo-overlay.open { display: flex; }
+
+    .promo-box {
+      padding: 16px;
+      text-align: center;
+    }
+
+    .promo-choices {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .promo-btn {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .skin-box {
+      padding: 16px;
+      width: min(680px, 95vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .skin-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .skin-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .skin-section-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin: 10px 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .skin-slots {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (max-width: 560px) {
+      .skin-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .slot-card {
+      position: relative;
+      background: var(--panel-dark);
+      border: 3px solid var(--border-dark);
+      box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.08);
+      padding: 8px 4px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+      min-width: 0;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .slot-card:hover {
+      background: var(--btn-bg);
+      border-color: var(--hover-color);
+      transform: translateY(-2px);
+      box-shadow: 0 0 10px rgba(var(--hover-rgb), 0.38), 0 3px 0 #09060e;
+    }
+
+    .slot-card.active {
+      background: linear-gradient(180deg, var(--card-active-top) 0%, var(--card-active-bot) 100%);
+      border-color: var(--aura-main);
+      transform: translateY(-2px);
+      animation: animePulse 1.6s ease-in-out infinite;
+    }
+
+    .slot-card.active::after {
+      content: '★';
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 11px;
+      line-height: 1;
+      color: var(--aura-hi);
+      text-shadow: 1px 1px 0 #09060e;
+    }
+
+    .slot-card.active .slot-piece {
+      color: var(--btn-active-text);
+      text-shadow: 1px 1px 0 #09060e;
+    }
+
+    .slot-card.active .slot-skin-tag {
+      color: var(--aura-hi);
+    }
+
+    .slot-piece {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--cream);
+    }
+
+    .slot-skin-tag {
+      font-size: 10px;
+      color: var(--muted);
+      width: 100%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .skin-gallery {
+      background: var(--panel-dark);
+      border: 2px solid var(--border-dark);
+      padding: 8px 10px 10px;
+      max-height: 310px;
+      overflow-y: auto;
+    }
+
+    .skin-group-title {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--gold);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin: 8px 0 6px;
+      padding-bottom: 3px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .skin-group-title:first-child { margin-top: 0; }
+
+    .skin-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 8px;
+    }
+
+    .skin-card {
+      position: relative;
+      background: var(--btn-bg);
+      border: 3px solid var(--border-dark);
+      box-shadow: inset 2px 2px 0 var(--border-light), inset -2px -2px 0 var(--panel-dark);
+      padding: 12px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .skin-card:hover {
+      background: var(--btn-hover);
+      border-color: var(--hover-color);
+      transform: translateY(-2px);
+      box-shadow: 0 0 12px rgba(var(--hover-rgb), 0.42), 0 3px 0 #09060e;
+    }
+
+    .skin-card.equipped {
+      background: linear-gradient(180deg, var(--card-active-top) 0%, var(--card-active-bot) 100%);
+      border-color: var(--aura-main);
+      transform: translateY(-2px);
+      animation: animePulse 1.6s ease-in-out infinite;
+    }
+
+    .skin-card.equipped::after {
+      content: '★ ใช้อยู่';
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      font-size: 9px;
+      font-weight: bold;
+      color: #140c1c;
+      background: var(--aura-hi);
+      border: 1px solid #09060e;
+      padding: 1px 4px;
+      line-height: 1.2;
+    }
+
+    .skin-card.equipped .skin-card-name {
+      color: var(--btn-active-text);
+      font-weight: bold;
+      text-shadow: 1px 1px 0 #09060e;
+    }
+
+    .skin-card-name {
+      font-size: 11px;
+      color: var(--cream);
+      text-align: center;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .skin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .skin-actions-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mate-test-group {
+      display: inline-flex;
+      align-items: stretch;
+      gap: 4px;
+    }
+
+    @keyframes matePopIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes mateSheen {
+      0%, 72% { transform: translateX(-160%) skewX(-24deg); }
+      100% { transform: translateX(260%) skewX(-24deg); }
+    }
+
+    .mate-box {
+      position: relative;
+      padding: 16px 18px 14px;
+      width: min(760px, 96vw);
+      max-height: 95vh;
+      overflow-y: auto;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(16, 10, 28, 0.97) 0%, rgba(10, 6, 18, 0.98) 100%);
+      border: 3px solid var(--aura-main);
+      box-shadow:
+        inset 0 0 28px rgba(var(--aura-rgb), 0.22),
+        0 0 42px rgba(var(--aura-rgb), 0.42),
+        0 14px 36px rgba(4, 2, 10, 0.9);
+      animation: matePopIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.05);
+    }
+
+    .mate-box::before,
+    .mate-box::after {
+      content: '';
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, var(--aura-main) 25%, #ffffff 50%, var(--aura-main) 75%, transparent 100%);
+      box-shadow: 0 0 12px rgba(var(--aura-rgb), 0.9);
+      pointer-events: none;
+    }
+
+    .mate-box::before { top: 4px; }
+    .mate-box::after { bottom: 4px; }
+
+    .mate-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .mate-badge {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      padding: 3px 16px;
+      transform: skewX(-16deg);
+      background: linear-gradient(90deg, var(--aura-main) 0%, var(--aura-hi) 50%, var(--aura-main) 100%);
+      border: 2px solid #09060e;
+      box-shadow: 0 0 14px rgba(var(--aura-rgb), 0.72), 3px 3px 0 #09060e;
+    }
+
+    .mate-badge::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+      animation: mateSheen 2.8s ease-in-out infinite;
+    }
+
+    .mate-badge span {
+      display: inline-block;
+      transform: skewX(16deg);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      color: #0b0614;
+      text-transform: uppercase;
+    }
+
+    .mate-title {
+      font-size: clamp(22px, 3.6vw, 30px);
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #ffffff;
+      text-shadow:
+        3px 3px 0 #09060e,
+        -1px -1px 0 #09060e,
+        0 0 16px rgba(var(--aura-rgb), 0.92),
+        0 0 32px rgba(var(--aura-rgb), 0.45);
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .mate-sub {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--aura-hi);
+      text-shadow: 1px 1px 0 #09060e;
+    }
+
+    .mate-stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--aura-hi) 0%, rgba(var(--aura-rgb), 0.32) 35%, rgba(var(--aura-rgb), 0.32) 65%, var(--aura-main) 100%);
+      box-shadow: 0 0 24px rgba(var(--aura-rgb), 0.28), inset 0 0 0 2px #09060e;
+    }
+
+    canvas#mateCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #080412;
+      border: 2px solid #09060e;
+    }
+
+    .mate-quote-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: 720px;
+      margin: 10px auto 0;
+      padding: 8px 12px;
+      background: linear-gradient(90deg, rgba(16, 10, 28, 0.92) 0%, rgba(28, 16, 44, 0.72) 100%);
+      border: 2px solid #09060e;
+      border-left: 4px solid var(--mate-accent, var(--aura-main));
+      box-shadow: 0 0 14px rgba(var(--aura-rgb), 0.18);
+      text-align: left;
+    }
+
+    .mate-quote-text {
+      font-size: 13px;
+      font-weight: bold;
+      color: #fff8ea;
+      text-shadow: 1px 1px 0 #080410;
+      flex: 1 1 280px;
+    }
+
+    .mate-quote-speaker {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--mate-accent, var(--aura-hi));
+      white-space: nowrap;
+      text-shadow: 1px 1px 0 #080410;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: max(10px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+        justify-content: flex-start;
+      }
+      .header { padding: 10px; margin-bottom: 10px; gap: 8px; }
+      .title { font-size: 16px; letter-spacing: 1px; }
+      .subtitle { font-size: 11px; }
+      .controls { width: 100%; gap: 6px; }
+      .controls button, .controls .nav-btn, .controls .theme-select {
+        min-height: 36px;
+        font-size: 11px;
+        padding: 6px 9px;
+      }
+      #themeSelect { flex: 1 1 100%; width: 100%; max-width: 100%; }
+      .mate-test-group { flex: 1 1 auto; }
+      .board-frame { padding: 8px; width: 100%; display: flex; justify-content: center; }
+      .board-grid-wrap { grid-template-columns: 14px auto; grid-template-rows: auto 14px; gap: 3px; }
+      .ranks, .files { font-size: 10px; }
+      canvas#board {
+        width: min(512px, calc(100vw - 60px));
+        height: min(512px, calc(100vw - 60px));
+      }
+      .sidebar { width: 100%; max-width: 540px; flex: 1 1 100%; gap: 10px; }
+      .move-list { height: 150px; }
+      .skin-box, .mate-box { padding: 12px; width: 96vw; max-height: 92dvh; }
+      .skin-cards { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 6px; }
+      .promo-choices { flex-wrap: wrap; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgScene" width="320" height="180" aria-hidden="true"></canvas>
+  <div class="header pixel-box">
+    <div class="title-wrap">
+      <canvas id="logoCanvas" width="32" height="32"></canvas>
+      <div>
+        <div class="title">16-BIT CHESS</div>
+        <div class="subtitle">หมากรุกสากลสไตล์ 16 บิต</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="btnModeCpu" class="active">vs CPU</button>
+      <button id="btnMode2p">2 Players</button>
+      <button id="btnUndo">Undo</button>
+      <button id="btnFlip">Flip</button>
+      <button id="btnSkins">Skins</button>
+      <select id="themeSelect" class="theme-select" title="Theme / ธีมฉาก"></select>
+      <div class="mate-test-group">
+        <select id="mateCountSelect" class="theme-select" title="จำนวนหมากที่ทำให้รุกฆาต">
+          <option value="1">1 หมาก</option>
+          <option value="2" selected>2 หมาก</option>
+          <option value="3">3 หมาก</option>
+          <option value="4">4 หมาก</option>
+          <option value="5">5 หมาก</option>
+        </select>
+        <button id="btnTestMate" title="ตั้งกระดานรุกฆาตใน 1 ตา">Test Mate</button>
+      </div>
+      <button id="btnSfx" class="active">SFX: ON</button>
+      <button id="btnNew">New Game</button>
+      <button id="btnInstall" style="display:none;" title="ติดตั้งเป็นแอปลงมือถือ">📲 Install</button>
+      <a href="richman.html" class="nav-btn" title="สลับไปเล่นเกมเศรษฐีสไตอนิเมะ">🎲 เกมเศรษฐี</a>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="board-frame">
+      <div class="board-grid-wrap">
+        <div class="ranks" id="ranksLabel"></div>
+        <canvas id="board" width="512" height="512"></canvas>
+        <div class="files" id="filesLabel"></div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="card pixel-box">
+        <div class="card-title">Status / สถานะ</div>
+        <div class="status-banner" id="statusBanner">ตาเดิน: ขาว (White)</div>
+      </div>
+
+      <div class="card pixel-box">
+        <div class="card-title">Captured / ตัวที่กินได้</div>
+        <div class="captured-row" id="capWhite" title="White captured"></div>
+        <div class="captured-row" id="capBlack" title="Black captured"></div>
+      </div>
+
+      <div class="card pixel-box">
+        <div class="card-title">Move Log / บันทึกการเดิน</div>
+        <div class="move-list" id="moveList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="promo-overlay" id="promoOverlay">
+    <div class="promo-box pixel-box">
+      <div class="card-title">Promote Pawn / เลื่อนขั้นเบี้ย</div>
+      <div class="promo-choices" id="promoChoices"></div>
+    </div>
+  </div>
+
+  <div class="promo-overlay" id="skinOverlay">
+    <div class="skin-box pixel-box">
+      <div class="card-title">Piece Skins / เลือกสกินหมาก</div>
+      <div class="skin-top">
+        <div class="skin-tabs">
+          <button id="tabSkinWhite" class="active">♔ White (ขาว)</button>
+          <button id="tabSkinBlack">♚ Black (ดำ)</button>
+        </div>
+        <button id="btnSkinTargetAll">ใช้กับทุกตัว (All)</button>
+      </div>
+      <div class="skin-section-label">
+        <span>1. เลือกหมากที่จะเปลี่ยนสกิน</span>
+        <span id="skinTargetHint" style="color:var(--gold);"></span>
+      </div>
+      <div class="skin-slots" id="skinSlots"></div>
+      <div class="skin-section-label">
+        <span>2. คลิกเลือกสกินที่ต้องการ</span>
+      </div>
+      <div class="skin-gallery" id="skinGallery"></div>
+      <div class="skin-actions">
+        <div class="skin-actions-group">
+          <button id="btnSkinResetSide">Reset Side</button>
+          <button id="btnSkinReset">Reset All</button>
+        </div>
+        <button id="btnSkinClose" class="active">Close / ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="promo-overlay" id="checkmateOverlay">
+    <div class="mate-box pixel-box">
+      <div class="mate-header">
+        <div class="mate-badge"><span>★ FINISHING BLOW • รุกฆาต ★</span></div>
+        <div class="mate-title">CHECKMATE!</div>
+        <div class="mate-sub" id="mateSub"></div>
+      </div>
+      <div class="mate-stage-wrap">
+        <canvas id="mateCanvas" width="720" height="460"></canvas>
+      </div>
+      <div class="mate-quote-bar" id="mateQuoteBar">
+        <div class="mate-quote-text" id="mateQuoteText"></div>
+        <div class="mate-quote-speaker" id="mateQuoteSpeaker"></div>
+      </div>
+      <div class="skin-actions">
+        <div class="skin-actions-group">
+          <button id="btnMateReplay">↻ Replay</button>
+        </div>
+        <div class="skin-actions-group">
+          <button id="btnMateClose">Close / ดูบอร์ด</button>
+          <button id="btnMateNew" class="active">New Game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="chess.js"></script>
+  <script src="skins.js"></script>
+  <script src="pwa.js"></script>
+  <script src="themes.js"></script>
+  <script src="cutin.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // 16x16 Pixel Art Piece Matrices
+      // . = transparent, O = outline, D = shadow, M = midtone, H = highlight, A = accent
+      const SPRITES = {
+        p: [
+          '................',
+          '......OOOO......',
+          '.....OHMMDO.....',
+          '....OHMMMMDO....',
+          '....OMMMMMDO....',
+          '.....OMMMDO.....',
+          '....OOAAADOO....',
+          '.....OMMMDO.....',
+          '.....OHMMDO.....',
+          '....OHMMMMDO....',
+          '....OMMMMMDO....',
+          '...OHMMMMMMDO...',
+          '...OMMMMMMMDO...',
+          '..OOHDDDDDDDOO..',
+          '..OOMMMMMMMMOO..',
+          '..OOOOOOOOOOOO..'
+        ],
+        r: [
+          '................',
+          '..OOO..OO..OOO..',
+          '..OHDOOHDOOHDO..',
+          '..OMMOMMMOMMMO..',
+          '..OHMMMMMMMMDO..',
+          '...OOAAAAADOO...',
+          '....OMMMMMDO....',
+          '....OHMMMMDO....',
+          '....OMMMMMDO....',
+          '....OHMMMMDO....',
+          '....OMMMMMDO....',
+          '...OHMMMMMMDO...',
+          '...OMMMMMMMDO...',
+          '..OOHDDDDDDDOO..',
+          '..OOMMMMMMMMOO..',
+          '..OOOOOOOOOOOO..'
+        ],
+        n: [
+          '................',
+          '.......OOOO.....',
+          '......OHMMDO....',
+          '....OOOHMMMDO...',
+          '...OHMMAMMMMDO..',
+          '..OHMMMMMMMMDO..',
+          '..OMMMOOOMMMDO..',
+          '..OODO..OHMMDO..',
+          '.......OHMMMDO..',
+          '......OHMMMMDO..',
+          '.....OHMMMMMDO..',
+          '....OHMMMMMMDO..',
+          '....OMMMMMMMDO..',
+          '..OOHDDDDDDDOO..',
+          '..OOMMMMMMMMOO..',
+          '..OOOOOOOOOOOO..'
+        ],
+        b: [
+          '.......OO.......',
+          '......OAHO......',
+          '.......OO.......',
+          '.....OOHMOO.....',
+          '....OHMMAMDO....',
+          '....OMMAAMDO....',
+          '....OHMMMMDO....',
+          '.....OMMMDO.....',
+          '....OOAAADOO....',
+          '.....OMMMDO.....',
+          '....OHMMMMDO....',
+          '...OHMMMMMMDO...',
+          '...OMMMMMMMDO...',
+          '..OOHDDDDDDDOO..',
+          '..OOMMMMMMMMOO..',
+          '..OOOOOOOOOOOO..'
+        ],
+        q: [
+          '..O...O..O...O..',
+          '.OAO.OAO.OAO.OAO',
+          '.OMO.OMO.OMO.OMO',
+          '..OMMOMMOMMOMMO.',
+          '..OHMMMMMMMMMDO.',
+          '...OMAAAMAAAMO..',
+          '....OHMMMMMDO...',
+          '....OMMMMMMDO...',
+          '....OOAAAADOO...',
+          '....OHMMMMMDO...',
+          '...OHMMMMMMMDO..',
+          '...OMMMMMMMMDO..',
+          '..OOHDDDDDDDOO..',
+          '..OOMMMMMMMMOO..',
+          '..OOOOOOOOOOOO..',
+          '................'
+        ],
+        k: [
+          '.......OO.......',
+          '......OAAO......',
+          '.......OO.......',
+          '....OOOHHOOO....',
+          '...OHMMMMMMDO...',
+          '...OMMAAMMMDO...',
+          '...OHMMMMMMDO...',
+          '....OOAAADOO....',
+          '....OHMMMMDO....',
+          '...OHMMMMMMDO...',
+          '...OMMMMMMMDO...',
+          '..OHMMMMMMMMDO..',
+          '..OMMMMMMMMMDO..',
+          '..OOHDDDDDDDOO..',
+          '..OOMMMMMMMMOO..',
+          '..OOOOOOOOOOOO..'
+        ]
+      };
+
+      const PALETTES = {
+        w: {
+          O: '#14101c',
+          D: '#8b99ab',
+          M: '#d8e2ec',
+          H: '#ffffff',
+          A: '#f2c14e'
+        },
+        b: {
+          O: '#0c0812',
+          D: '#241c30',
+          M: '#47395c',
+          H: '#766391',
+          A: '#d94854'
+        }
+      };
+
+      // Pre-render each 16x16 sprite into an offscreen canvas for crisp blitting
+      const spriteCache = {};
+      function buildSpriteCache() {
+        for (const color of ['w', 'b']) {
+          for (const type of Object.keys(SPRITES)) {
+            const c = document.createElement('canvas');
+            c.width = 16;
+            c.height = 16;
+            const ctx = c.getContext('2d');
+            const rows = SPRITES[type];
+            const pal = PALETTES[color];
+            for (let y = 0; y < 16; y++) {
+              for (let x = 0; x < 16; x++) {
+                const ch = rows[y][x];
+                if (ch !== '.') {
+                  ctx.fillStyle = pal[ch];
+                  ctx.fillRect(x, y, 1, 1);
+                }
+              }
+            }
+            spriteCache[color + type] = c;
+          }
+        }
+      }
+      buildSpriteCache();
+
+      // Custom skin registry, persistence & sprite-sheet image loader
+      function loadSkinSelection() {
+        try {
+          const raw = localStorage.getItem(Chess16Skins.STORAGE_KEY);
+          return Chess16Skins.normalizeSelection(raw ? JSON.parse(raw) : null);
+        } catch (_) {
+          return Chess16Skins.createDefaultSelection();
+        }
+      }
+
+      function saveSkinSelection() {
+        try {
+          localStorage.setItem(Chess16Skins.STORAGE_KEY, JSON.stringify(skinSelection));
+        } catch (_) {
+          // Storage unavailable (private mode / file policy); keep in-memory
+        }
+      }
+
+      let skinSelection = loadSkinSelection();
+      const skinImages = {};
+      for (const skin of Object.values(Chess16Skins.SKINS)) {
+        if (skin.type === 'sheet' && skin.src) {
+          const img = new Image();
+          img.onload = () => {
+            renderAll();
+            if (document.getElementById('skinOverlay').classList.contains('open')) {
+              renderSkinModal();
+            }
+          };
+          img.src = skin.src;
+          skinImages[skin.id] = img;
+        }
+      }
+
+      function drawPiece(targetCtx, color, type, x, y, size, opts) {
+        const o = typeof opts === 'boolean' ? { onBoard: opts } : (opts || {});
+        const onBoard = !!o.onBoard;
+        const arcY = o.arcY || 0;
+        const scaleY = o.scaleY !== undefined ? o.scaleY : 1;
+        const alpha = o.alpha !== undefined ? o.alpha : 1;
+        const dir = o.dir || null;
+        const flipX = o.flipX !== undefined ? !!o.flipX : dir === 'left';
+
+        targetCtx.imageSmoothingEnabled = false;
+        const skin = Chess16Skins.getSkinFor(skinSelection, color, type);
+        const img = skin.type === 'sheet' ? skinImages[skin.id] : null;
+        const useSheet = !!(img && img.complete && img.naturalWidth > 0);
+
+        const isWhite = color === 'w';
+
+        if (onBoard && useSheet) {
+          // Prominent anime team aura behind character: Radiant White-Gold vs Dark Crimson-Obsidian Shadow
+          const cx = x + size / 2;
+          const cy = y + size * 0.54 - arcY;
+          const auraR = size * 0.52;
+          targetCtx.save();
+          targetCtx.globalAlpha = alpha;
+          const ag = targetCtx.createRadialGradient(cx, cy, 4, cx, cy, auraR);
+          if (isWhite) {
+            ag.addColorStop(0, 'rgba(255, 255, 245, 0.62)');
+            ag.addColorStop(0.55, 'rgba(255, 228, 138, 0.28)');
+            ag.addColorStop(1, 'rgba(255, 228, 138, 0)');
+          } else {
+            ag.addColorStop(0, 'rgba(10, 4, 20, 0.78)');
+            ag.addColorStop(0.58, 'rgba(196, 24, 68, 0.36)');
+            ag.addColorStop(1, 'rgba(196, 24, 68, 0)');
+          }
+          targetCtx.fillStyle = ag;
+          targetCtx.beginPath();
+          targetCtx.arc(cx, cy, auraR, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.restore();
+        }
+
+        if (onBoard && (useSheet || arcY > 0)) {
+          // High-contrast 3D elliptical team magic ring under feet
+          const shrink = Math.min(0.45, arcY / 110);
+          const cx = x + size / 2;
+          const cy = y + size - 4;
+          const rx = Math.round(size * (0.37 - shrink * 0.14));
+          const ry = Math.max(3, Math.round(size * (0.12 - shrink * 0.04)));
+          targetCtx.save();
+          targetCtx.globalAlpha = alpha * (1 - shrink * 0.5);
+          targetCtx.fillStyle = 'rgba(10, 6, 16, 0.68)';
+          targetCtx.beginPath();
+          targetCtx.ellipse(cx, cy + 1.5, rx + 2.5, ry + 2, 0, 0, Math.PI * 2);
+          targetCtx.fill();
+          if (useSheet) {
+            targetCtx.fillStyle = isWhite ? '#fffdf5' : '#12081c';
+            targetCtx.beginPath();
+            targetCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.strokeStyle = isWhite ? '#f2c14e' : '#ff2e5f';
+            targetCtx.lineWidth = 2;
+            targetCtx.stroke();
+          }
+          targetCtx.restore();
+        }
+
+        targetCtx.save();
+        targetCtx.globalAlpha = alpha;
+        targetCtx.translate(x + size / 2, y + size - 3 - arcY);
+        targetCtx.scale(flipX ? -1 : 1, scaleY);
+        if (useSheet) {
+          if (onBoard) {
+            // Luminous silhouette rim hugging character edges (White Light vs Black Crimson Shadow)
+            targetCtx.shadowColor = isWhite ? 'rgba(255, 250, 220, 0.96)' : 'rgba(255, 34, 86, 0.92)';
+            targetCtx.shadowBlur = 5;
+          }
+          const [fr, fc] = Chess16Skins.getAnimFrame(skin, type, o.animState || 'idle', o.progress || 0, dir);
+          const cs = skin.cellSize || 32;
+          targetCtx.drawImage(img, fc * cs, fr * cs, cs, cs, -size / 2, -size, size, size);
+        } else {
+          targetCtx.drawImage(spriteCache[color + type], -size / 2, -size, size, size);
+        }
+        targetCtx.restore();
+
+        if (onBoard && useSheet && scaleY >= 0.7 && alpha >= 0.5) {
+          // Top-left crisp team gem (White snow-gold diamond vs Black jet-crimson diamond)
+          const gx = x + 6;
+          const gy = y + 6 - Math.round(arcY);
+          targetCtx.save();
+          targetCtx.globalAlpha = alpha * 0.96;
+          targetCtx.beginPath();
+          targetCtx.moveTo(gx, gy - 4.5);
+          targetCtx.lineTo(gx + 4.5, gy);
+          targetCtx.lineTo(gx, gy + 4.5);
+          targetCtx.lineTo(gx - 4.5, gy);
+          targetCtx.closePath();
+          targetCtx.fillStyle = isWhite ? '#ffffff' : '#0b0512';
+          targetCtx.fill();
+          targetCtx.strokeStyle = isWhite ? '#d99b1e' : '#ff2e5f';
+          targetCtx.lineWidth = 1.6;
+          targetCtx.stroke();
+
+          // Bottom-right high-contrast notched piece badge (White snow/black vs Black jet/crimson)
+          const bw = 14, bh = 13;
+          const bx = x + size - bw;
+          const by = y + size - bh - Math.round(arcY);
+          targetCtx.fillStyle = isWhite ? '#0c0912' : '#ff2e5f';
+          targetCtx.fillRect(bx, by - 1, bw, bh + 2);
+          targetCtx.fillRect(bx - 1, by, bw + 2, bh);
+          targetCtx.fillStyle = isWhite ? '#ffffff' : '#0b0512';
+          targetCtx.fillRect(bx, by, bw, bh);
+          targetCtx.fillStyle = isWhite ? '#f2c14e' : '#ff2e5f';
+          targetCtx.fillRect(bx, by, bw, 2);
+          targetCtx.fillStyle = isWhite ? '#140e1c' : '#ffdce6';
+          targetCtx.font = 'bold 9px Courier New, monospace';
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.fillText(type.toUpperCase(), bx + bw / 2, by + bh / 2 + 1);
+          targetCtx.restore();
+        }
+      }
+
+      // WebAudio 16-bit retro SFX
+      let audioCtx = null;
+      let sfxEnabled = true;
+
+      function playTone(freq, duration, type, slideTo) {
+        if (!sfxEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'square';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+          }
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {
+          // Audio blocked or unsupported; ignore safely
+        }
+      }
+
+      const SFX = {
+        select: () => playTone(520, 0.05, 'square'),
+        jump: () => playTone(220, 0.11, 'square', 460),
+        move: () => playTone(260, 0.08, 'triangle', 160),
+        capture: () => {
+          playTone(140, 0.14, 'sawtooth', 55);
+          setTimeout(() => playTone(620, 0.08, 'square', 220), 25);
+          setTimeout(() => playTone(880, 0.12, 'triangle', 1240), 75);
+        },
+        check: () => {
+          playTone(660, 0.09, 'square');
+          setTimeout(() => playTone(880, 0.14, 'square'), 90);
+        },
+        win: () => {
+          [523, 659, 784, 1046].forEach((f, i) => {
+            setTimeout(() => playTone(f, 0.15, 'square'), i * 110);
+          });
+        },
+        mateImpact: () => {
+          playTone(130, 0.22, 'sawtooth', 48);
+          setTimeout(() => playTone(587, 0.11, 'square', 880), 35);
+          setTimeout(() => playTone(880, 0.14, 'triangle', 1318), 90);
+          setTimeout(() => playTone(1318, 0.24, 'triangle', 1760), 155);
+        },
+        makimaBang: () => {
+          // Ominous pressure slam + sharp finger-gun "BANG." crack
+          playTone(95, 0.32, 'sawtooth', 32);
+          playTone(1480, 0.06, 'square', 220);
+          setTimeout(() => playTone(185, 0.26, 'triangle', 74), 45);
+        },
+        rezePin: () => {
+          // Metallic grenade choker pin pull *CHINK!*
+          playTone(1240, 0.05, 'square', 2200);
+          setTimeout(() => playTone(1860, 0.09, 'triangle', 1320), 40);
+        },
+        rezeBoom: () => {
+          // 3-stage Bomb Devil chain-reaction detonation cascade!
+          playTone(120, 0.28, 'sawtooth', 36);
+          setTimeout(() => playTone(155, 0.24, 'sawtooth', 42), 120);
+          setTimeout(() => playTone(98, 0.34, 'sawtooth', 28), 250);
+          setTimeout(() => playTone(980, 0.12, 'triangle', 1560), 300);
+        },
+        violetSeal: () => {
+          // Typewriter carriage bell *DING!* + lyrical emerald-gold harp arpeggio
+          playTone(1568, 0.12, 'triangle', 1568);
+          [523, 659, 784, 988, 1318].forEach((f, i) => {
+            setTimeout(() => playTone(f, 0.22, 'sine'), 70 + i * 65);
+          });
+        },
+        zeroTwoLance: () => {
+          // Strelizia Queen Pike plasma lance charge -> magma pierce -> soaring sakura chord!
+          playTone(320, 0.16, 'sawtooth', 980);
+          setTimeout(() => playTone(115, 0.28, 'sawtooth', 42), 95);
+          setTimeout(() => playTone(880, 0.14, 'triangle', 1318), 140);
+          setTimeout(() => playTone(1318, 0.26, 'sine', 1760), 210);
+        }
+      };
+
+      // Game & UI state
+      let game = Chess16.createGame();
+      let selected = null;
+      let legalForSelected = [];
+      let vsCpu = true;
+      let flipped = false;
+      let cpuBusy = false;
+      let cpuTimer = null;
+      let pendingPromoMoves = null;
+      let moveAnim = null;
+      let selectPulseRaf = null;
+
+      function getSpecialMode() {
+        return Chess16Themes.getSpecialMode(activeTheme);
+      }
+
+      function drawHexPath(tctx, cx, cy, r, rot) {
+        tctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = rot + (i / 6) * Math.PI * 2;
+          const px = cx + Math.cos(a) * r;
+          const py = cy + Math.sin(a) * r;
+          if (i === 0) tctx.moveTo(px, py); else tctx.lineTo(px, py);
+        }
+        tctx.closePath();
+      }
+
+      function syncSelectPulse() {
+        const shouldPulse = !!((selected || getSpecialMode()) && !moveAnim);
+        if (shouldPulse && !selectPulseRaf) {
+          let lastSpecialTick = 0;
+          const tick = (now) => {
+            if ((!selected && !getSpecialMode()) || moveAnim) {
+              selectPulseRaf = null;
+              return;
+            }
+            if (!document.hidden && (selected || now - lastSpecialTick >= 42)) {
+              lastSpecialTick = now;
+              renderBoard();
+            }
+            selectPulseRaf = requestAnimationFrame(tick);
+          };
+          selectPulseRaf = requestAnimationFrame(tick);
+        } else if (!shouldPulse && selectPulseRaf) {
+          cancelAnimationFrame(selectPulseRaf);
+          selectPulseRaf = null;
+        }
+      }
+
+      const boardCanvas = document.getElementById('board');
+      const ctx = boardCanvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const logoCanvas = document.getElementById('logoCanvas');
+      const lctx = logoCanvas.getContext('2d');
+      function renderLogo() {
+        lctx.clearRect(0, 0, 32, 32);
+        drawPiece(lctx, 'w', 'k', 0, 0, 32, false);
+      }
+      renderLogo();
+
+      const SQ = 64; // 16x16 virtual pixels scaled 4x
+
+      function viewToBoard(vr, vc) {
+        return flipped ? { r: 7 - vr, c: 7 - vc } : { r: vr, c: vc };
+      }
+
+      function boardToView(r, c) {
+        return flipped ? { vr: 7 - r, vc: 7 - c } : { vr: r, vc: c };
+      }
+
+      function draw16BitSquare(vr, vc, isLight) {
+        const x = vc * SQ;
+        const y = vr * SQ;
+        const b = activeTheme.board;
+        const base = isLight ? b.light : b.dark;
+        const hi = isLight ? b.lightHi : b.darkHi;
+        const sh = isLight ? b.lightSh : b.darkSh;
+        const speck = isLight ? b.lightSpeck : b.darkSpeck;
+
+        const sm = getSpecialMode();
+        if (sm === 'eva-nerv') {
+          // NERV Crimson Tactical Console Sector Tile: garnet-crimson vs obsidian wireframe + hex & corner ticks
+          const grad = ctx.createLinearGradient(x, y, x, y + SQ);
+          grad.addColorStop(0, isLight ? '#591823' : '#1a0b10');
+          grad.addColorStop(1, isLight ? '#330b13' : '#0b0407');
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, y, SQ, SQ);
+
+          ctx.strokeStyle = isLight ? 'rgba(255, 36, 56, 0.52)' : 'rgba(255, 36, 56, 0.24)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, SQ - 1, SQ - 1);
+
+          ctx.strokeStyle = isLight ? 'rgba(255, 92, 108, 0.18)' : 'rgba(255, 36, 56, 0.11)';
+          drawHexPath(ctx, x + SQ / 2, y + SQ / 2, SQ * 0.34, Math.PI / 6);
+          ctx.stroke();
+
+          ctx.fillStyle = isLight ? 'rgba(255, 71, 89, 0.52)' : 'rgba(255, 36, 56, 0.28)';
+          ctx.fillRect(x + 4, y + 4, 4, 1);
+          ctx.fillRect(x + 4, y + 4, 1, 4);
+          ctx.fillRect(x + SQ - 8, y + SQ - 5, 4, 1);
+          ctx.fillRect(x + SQ - 5, y + SQ - 8, 1, 4);
+          return;
+        }
+        if (sm === 'csm-makima') {
+          // MAKIMA Control Devil Tile: burgundy-velvet vs pitch-obsidian etched with concentric golden eye rings
+          const grad = ctx.createLinearGradient(x, y, x, y + SQ);
+          grad.addColorStop(0, isLight ? '#572a2e' : '#1a0a0f');
+          grad.addColorStop(1, isLight ? '#301418' : '#0b0406');
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, y, SQ, SQ);
+
+          ctx.strokeStyle = isLight ? 'rgba(245, 184, 46, 0.45)' : 'rgba(217, 20, 43, 0.28)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, SQ - 1, SQ - 1);
+
+          ctx.strokeStyle = isLight ? 'rgba(245, 184, 46, 0.16)' : 'rgba(217, 20, 43, 0.12)';
+          ctx.beginPath();
+          ctx.arc(x + SQ / 2, y + SQ / 2, SQ * 0.30, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(x + SQ / 2, y + SQ / 2, SQ * 0.16, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = isLight ? 'rgba(255, 207, 64, 0.55)' : 'rgba(217, 20, 43, 0.35)';
+          ctx.fillRect(x + 4, y + 4, 2, 2);
+          ctx.fillRect(x + SQ - 6, y + SQ - 6, 2, 2);
+          return;
+        }
+        if (sm === 'csm-reze') {
+          // REZE Bomb Devil Tile: midnight neon-violet vs dark plum with sparkling festival rim & corner glints
+          const grad = ctx.createLinearGradient(x, y, x, y + SQ);
+          grad.addColorStop(0, isLight ? '#482e73' : '#1a1130');
+          grad.addColorStop(1, isLight ? '#2a1847' : '#0d081c');
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, y, SQ, SQ);
+
+          ctx.strokeStyle = isLight ? 'rgba(255, 61, 138, 0.44)' : 'rgba(185, 107, 255, 0.24)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, SQ - 1, SQ - 1);
+
+          // Tiny neon diamond glint in center & glowing cyan/gold corner pips
+          ctx.fillStyle = isLight ? 'rgba(255, 170, 43, 0.28)' : 'rgba(77, 232, 255, 0.18)';
+          ctx.fillRect(x + SQ / 2 - 1, y + SQ / 2 - 4, 2, 8);
+          ctx.fillRect(x + SQ / 2 - 4, y + SQ / 2 - 1, 8, 2);
+          ctx.fillStyle = isLight ? 'rgba(255, 61, 138, 0.55)' : 'rgba(77, 232, 255, 0.35)';
+          ctx.fillRect(x + 4, y + 4, 2, 2);
+          ctx.fillRect(x + SQ - 6, y + 4, 2, 2);
+          return;
+        }
+        if (sm === 'violet-leiden') {
+          // VIOLET EVERGARDEN Auto Memories Stationery Tile: antique cream parchment vs Leiden Prussian navy + gold filigree & emerald pips
+          const grad = ctx.createLinearGradient(x, y, x, y + SQ);
+          grad.addColorStop(0, isLight ? '#f7f0dc' : '#284c63');
+          grad.addColorStop(1, isLight ? '#dfd2b3' : '#162f42');
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, y, SQ, SQ);
+
+          ctx.strokeStyle = isLight ? 'rgba(196, 152, 68, 0.48)' : 'rgba(240, 201, 110, 0.34)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, SQ - 1, SQ - 1);
+
+          ctx.strokeStyle = isLight ? 'rgba(196, 152, 68, 0.24)' : 'rgba(75, 232, 184, 0.16)';
+          ctx.strokeRect(x + 4.5, y + 4.5, SQ - 9, SQ - 9);
+          ctx.fillStyle = isLight ? 'rgba(42, 168, 134, 0.32)' : 'rgba(240, 201, 110, 0.38)';
+          ctx.fillRect(x + 4, y + 4, 2, 2);
+          ctx.fillRect(x + SQ - 6, y + SQ - 6, 2, 2);
+          return;
+        }
+        if (sm === 'franxx-mistilteinn') {
+          // ZERO TWO Strelizia Cockpit Tile: soft sakura-blush vs deep crimson-plum with pink & azure partner pips
+          const grad = ctx.createLinearGradient(x, y, x, y + SQ);
+          grad.addColorStop(0, isLight ? '#fae0ea' : '#57152e');
+          grad.addColorStop(1, isLight ? '#dfb2c4' : '#2e0918');
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, y, SQ, SQ);
+
+          ctx.strokeStyle = isLight ? 'rgba(230, 30, 77, 0.34)' : 'rgba(255, 110, 158, 0.36)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, SQ - 1, SQ - 1);
+
+          // Tiny red & blue Jian partner pips in opposite corners
+          ctx.fillStyle = isLight ? 'rgba(255, 43, 94, 0.48)' : 'rgba(255, 133, 179, 0.48)';
+          ctx.fillRect(x + 4, y + 4, 3, 2);
+          ctx.fillStyle = isLight ? 'rgba(24, 168, 214, 0.45)' : 'rgba(92, 238, 255, 0.42)';
+          ctx.fillRect(x + SQ - 7, y + SQ - 6, 3, 2);
+          return;
+        }
+
+        // Soft vertical tile gradient for tactile depth
+        const grad = ctx.createLinearGradient(x, y, x, y + SQ);
+        grad.addColorStop(0, hi);
+        grad.addColorStop(0.18, base);
+        grad.addColorStop(0.86, base);
+        grad.addColorStop(1, sh);
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, SQ, SQ);
+
+        // Refined 2px inner chamfer bevel
+        ctx.fillStyle = hi;
+        ctx.fillRect(x, y, SQ, 2);
+        ctx.fillRect(x, y, 2, SQ);
+        ctx.fillStyle = sh;
+        ctx.fillRect(x, y + SQ - 2, SQ, 2);
+        ctx.fillRect(x + SQ - 2, y, 2, SQ);
+
+        // Subtle crafted micro-grain detail
+        ctx.fillStyle = speck;
+        ctx.fillRect(x + 10, y + 12, 2, 2);
+        ctx.fillRect(x + 48, y + 46, 2, 2);
+      }
+
+      const CAPTURE_IMPACT_T = 0.66;
+
+      function drawAnimeStar(tctx, cx, cy, outerR, innerR, rot, fill, stroke) {
+        tctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const ang = rot + (i * Math.PI) / 4;
+          const r = i % 2 === 0 ? outerR : innerR;
+          const px = cx + Math.cos(ang) * r;
+          const py = cy + Math.sin(ang) * r;
+          if (i === 0) tctx.moveTo(px, py); else tctx.lineTo(px, py);
+        }
+        tctx.closePath();
+        if (fill) { tctx.fillStyle = fill; tctx.fill(); }
+        if (stroke) { tctx.strokeStyle = stroke; tctx.lineWidth = 1.2; tctx.stroke(); }
+      }
+
+      // Multi-layer anime capture finisher VFX: radial bloom, cross-slash beams, dual shockwaves, starburst shower & KO pop-up
+      function drawCaptureImpact(cx, cy, impactP) {
+        const a = activeTheme.aura;
+        const fade = Math.max(0, 1 - impactP);
+
+        ctx.save();
+
+        // 1. Bright radial hit-flash bloom on initial impact
+        if (impactP < 0.35) {
+          const flashAlpha = (1 - impactP / 0.35) * 0.72;
+          const fg = ctx.createRadialGradient(cx, cy, 2, cx, cy, 56 + impactP * 40);
+          fg.addColorStop(0, `rgba(255, 255, 255, ${flashAlpha.toFixed(2)})`);
+          fg.addColorStop(0.45, `rgba(${a.selectRgb}, ${(flashAlpha * 0.65).toFixed(2)})`);
+          fg.addColorStop(1, `rgba(${a.captureRgb}, 0)`);
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 56 + impactP * 40, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. Dual expanding shockwaves (customized for NERV / Makima "BANG!" / Reze "BOOM!")
+        const sm = getSpecialMode();
+        if (sm === 'eva-nerv') {
+          for (let k = 0; k < 2; k++) {
+            ctx.strokeStyle = k === 0
+              ? `rgba(255, 36, 56, ${(fade * 0.95).toFixed(2)})`
+              : `rgba(255, 138, 0, ${(fade * 0.85).toFixed(2)})`;
+            ctx.lineWidth = Math.max(1.2, (4.5 - k) * fade);
+            drawHexPath(ctx, cx, cy, 12 + impactP * (56 + k * 24), Math.PI / 6 + impactP * (k === 0 ? 0.5 : -0.4));
+            ctx.stroke();
+          }
+          // Iconic Evangelion Glowing Cross Blast (✝)
+          if (impactP < 0.72) {
+            const cp = impactP / 0.72;
+            const cAlpha = Math.max(0, 1 - cp);
+            const vH = 38 + Math.sin(cp * Math.PI) * 32;
+            const hW = 24 + Math.sin(cp * Math.PI) * 18;
+            const armW = Math.max(1.5, (1 - cp) * 7);
+            ctx.save();
+            ctx.globalAlpha = cAlpha;
+            ctx.shadowColor = '#ff2430';
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = '#ff3844';
+            ctx.fillRect(cx - armW, cy - vH * 0.65, armW * 2, vH * 1.15);
+            ctx.fillRect(cx - hW, cy - vH * 0.25 - armW * 0.7, hW * 2, armW * 1.4);
+            ctx.fillStyle = '#fff5d6';
+            ctx.fillRect(cx - armW * 0.4, cy - vH * 0.6, armW * 0.8, vH * 1.05);
+            ctx.fillRect(cx - hW * 0.88, cy - vH * 0.25 - armW * 0.3, hW * 1.76, armW * 0.6);
+            ctx.restore();
+          }
+        } else if (sm === 'csm-makima') {
+          // Makima's "BANG!" Concentric Golden-Crimson Hypnotic Control Rings + Piercing Blast
+          for (let k = 0; k < 4; k++) {
+            const rr = 8 + impactP * (28 + k * 20);
+            ctx.strokeStyle = k % 2 === 0
+              ? `rgba(255, 207, 64, ${(fade * 0.95).toFixed(2)})`
+              : `rgba(230, 20, 48, ${(fade * 0.90).toFixed(2)})`;
+            ctx.lineWidth = Math.max(1.2, (4.2 - k * 0.6) * fade);
+            ctx.beginPath();
+            ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        } else if (sm === 'csm-reze') {
+          // Reze's "BOOM!" Explosive Multi-Color Neon Firework Detonation Burst!
+          const cols = ['#ff3d8a', '#ffaa2b', '#4de8ff', '#c77dff'];
+          for (let k = 0; k < 2; k++) {
+            ctx.strokeStyle = k === 0
+              ? `rgba(255, 170, 43, ${(fade * 0.95).toFixed(2)})`
+              : `rgba(255, 61, 138, ${(fade * 0.88).toFixed(2)})`;
+            ctx.lineWidth = Math.max(1.5, (5 - k * 1.5) * fade);
+            ctx.beginPath();
+            ctx.arc(cx, cy, 10 + impactP * (58 + k * 24), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          for (let j = 0; j < 16; j++) {
+            const ang = (j / 16) * Math.PI * 2;
+            const d = 14 + impactP * (56 + (j % 3) * 16);
+            ctx.fillStyle = cols[j % cols.length];
+            ctx.globalAlpha = fade;
+            ctx.fillRect(Math.round(cx + Math.cos(ang) * d - 2), Math.round(cy + Math.sin(ang) * d - 2), 5, 5);
+          }
+          ctx.globalAlpha = 1;
+        } else if (sm === 'violet-leiden') {
+          // Violet's Auto Memories Doll Capture: Emerald Brooch Prism Ring + Swirling Sealed Letters!
+          for (let k = 0; k < 2; k++) {
+            ctx.strokeStyle = k === 0
+              ? `rgba(75, 232, 184, ${(fade * 0.95).toFixed(2)})`
+              : `rgba(242, 203, 109, ${(fade * 0.88).toFixed(2)})`;
+            ctx.lineWidth = Math.max(1.2, (4.2 - k) * fade);
+            ctx.beginPath();
+            ctx.arc(cx, cy, 10 + impactP * (54 + k * 24), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          for (let j = 0; j < 10; j++) {
+            const ang = (j / 10) * Math.PI * 2 + impactP * 1.4;
+            const d = 12 + impactP * (46 + (j % 3) * 14);
+            const lx = cx + Math.cos(ang) * d;
+            const ly = cy + Math.sin(ang) * d - impactP * 10;
+            ctx.save();
+            ctx.globalAlpha = fade;
+            ctx.translate(lx, ly);
+            ctx.rotate(ang);
+            ctx.fillStyle = '#fffaf0';
+            ctx.fillRect(-5, -3, 10, 6);
+            ctx.fillStyle = j % 2 === 0 ? '#e0485e' : '#4be8b8';
+            ctx.fillRect(-1, -1, 2, 2);
+            ctx.restore();
+          }
+        } else if (sm === 'franxx-mistilteinn') {
+          // Zero Two Strelizia Capture: Crimson-Pink × Partner-Azure Dual Shockwave + Swirling Sakura Petals!
+          for (let k = 0; k < 2; k++) {
+            ctx.strokeStyle = k === 0
+              ? `rgba(255, 43, 94, ${(fade * 0.95).toFixed(2)})`
+              : `rgba(92, 238, 255, ${(fade * 0.88).toFixed(2)})`;
+            ctx.lineWidth = Math.max(1.2, (4.5 - k) * fade);
+            ctx.beginPath();
+            ctx.arc(cx, cy, 10 + impactP * (56 + k * 24), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          for (let j = 0; j < 14; j++) {
+            const ang = (j / 14) * Math.PI * 2 + impactP * 1.6;
+            const d = 12 + impactP * (50 + (j % 3) * 14);
+            ctx.save();
+            ctx.globalAlpha = fade;
+            ctx.translate(cx + Math.cos(ang) * d, cy + Math.sin(ang) * d);
+            ctx.rotate(ang + impactP * 3);
+            ctx.fillStyle = j % 3 === 0 ? '#fff0f6' : (j % 3 === 1 ? '#ff6e9e' : '#5ceeff');
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 5, 2.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        } else {
+          const rInner = 10 + impactP * 54;
+          ctx.strokeStyle = `rgba(${a.selectRgb}, ${(fade * 0.92).toFixed(2)})`;
+          ctx.lineWidth = Math.max(1, 4.5 * fade);
+          ctx.beginPath();
+          ctx.arc(cx, cy, rInner, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const rOuter = 8 + impactP * 76;
+          ctx.strokeStyle = `rgba(${a.captureRgb}, ${(fade * 0.75).toFixed(2)})`;
+          ctx.lineWidth = Math.max(1, 3 * fade);
+          ctx.beginPath();
+          ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 3. Gleaming diagonal anime cross-slash blades (✕)
+        if (impactP < 0.62) {
+          const sp = impactP / 0.62;
+          const len = (24 + Math.sin(sp * Math.PI) * 34);
+          const halfW = Math.max(0.8, (1 - sp) * 5.5);
+          for (const ang of [-Math.PI / 4, Math.PI / 4]) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(ang);
+            ctx.globalAlpha = Math.max(0, 1 - sp);
+            ctx.fillStyle = ang < 0 ? a.captureMain : a.selectMain;
+            ctx.beginPath();
+            ctx.moveTo(-len, 0);
+            ctx.lineTo(0, -halfW - 1.5);
+            ctx.lineTo(len, 0);
+            ctx.lineTo(0, halfW + 1.5);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(-len * 0.85, 0);
+            ctx.lineTo(0, -halfW * 0.5);
+            ctx.lineTo(len * 0.85, 0);
+            ctx.lineTo(0, halfW * 0.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // 4. 20-particle starburst, energy shards & upward dissolve pixels (deterministic per index)
+        for (let i = 0; i < 20; i++) {
+          const ang = (i / 20) * Math.PI * 2 + (i % 3) * 0.18;
+          const speed = 26 + (i % 5) * 14;
+          const px = cx + Math.cos(ang) * speed * impactP;
+          const py = cy + Math.sin(ang) * speed * impactP + impactP * impactP * 14;
+          const pAlpha = Math.max(0, 1 - impactP * (0.9 + (i % 3) * 0.12));
+          if (pAlpha <= 0) continue;
+
+          ctx.globalAlpha = pAlpha;
+          if (i % 3 === 0) {
+            const sr = Math.max(2, (7 - (i % 2) * 2) * (1 - impactP * 0.45));
+            drawAnimeStar(ctx, px, py, sr, sr * 0.35, impactP * 4 + i, i % 2 === 0 ? a.selectHi : a.captureTip, '#0c0912');
+          } else {
+            const sz = Math.max(2, Math.round((5.5 - (i % 3)) * (1 - impactP * 0.5)));
+            ctx.fillStyle = '#0c0912';
+            ctx.fillRect(Math.round(px - sz / 2) - 1, Math.round(py - sz / 2) - 1, sz + 2, sz + 2);
+            ctx.fillStyle = i % 3 === 1 ? a.selectMain : a.captureMain;
+            ctx.fillRect(Math.round(px - sz / 2), Math.round(py - sz / 2), sz, sz);
+          }
+        }
+
+        // 5. Rising victim pixel dissolve motes
+        for (let i = 0; i < 8; i++) {
+          const rx = cx - 16 + i * 4.5 + Math.sin(impactP * 10 + i) * 3;
+          const ry = cy + 6 - impactP * (28 + (i % 3) * 12);
+          ctx.globalAlpha = Math.max(0, 1 - impactP);
+          ctx.fillStyle = i % 2 === 0 ? '#ffffff' : a.captureTip;
+          ctx.fillRect(Math.round(rx), Math.round(ry), 3, 3);
+        }
+
+        // 6. Crisp floating anime impact callout ("★ KO!" / "★ SILENCED!" / "★ BANG!" / "💥 BOOM!" / "✉ SEALED!" / "♥ DARLING!")
+        const callout =
+          sm === 'eva-nerv' ? '★ SILENCED!' :
+          sm === 'csm-makima' ? '★ BANG!' :
+          sm === 'csm-reze' ? '💥 BOOM!' :
+          sm === 'violet-leiden' ? '✉ SEALED!' :
+          sm === 'franxx-mistilteinn' ? '♥ DARLING!' :
+          '★ KO!';
+        const popScale = impactP < 0.25 ? 0.6 + (impactP / 0.25) * 0.55 : Math.max(1, 1.15 - (impactP - 0.25) * 0.2);
+        const ly = Math.max(16, cy - 26 - impactP * 22);
+        ctx.globalAlpha = impactP < 0.72 ? 1 : Math.max(0, (1 - impactP) / 0.28);
+        ctx.translate(cx, ly);
+        ctx.scale(popScale, popScale);
+        ctx.font = 'bold 14px Courier New, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#0c0912';
+        ctx.strokeText(callout, 0, 0);
+        ctx.fillStyle = a.selectHi;
+        ctx.fillText(callout, 0, 0);
+
+        ctx.restore();
+      }
+
+      function computeAnimPose(kind, t) {
+        if (kind === 'walk') {
+          const u = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          return { u, arcY: Math.abs(Math.sin(t * Math.PI * 4)) * 3 };
+        }
+        if (kind === 'jump') {
+          if (t < 0.14) return { u: 0, arcY: 0 };
+          if (t < 0.84) {
+            const p = (t - 0.14) / 0.70;
+            return { u: p, arcY: Math.sin(p * Math.PI) * 38 };
+          }
+          return { u: 1, arcY: 0 };
+        }
+        // stomp (capture): crouch -> high anime leap -> slam impact at CAPTURE_IMPACT_T -> settle bounce
+        if (t < 0.14) return { u: 0, arcY: 0 };
+        if (t < CAPTURE_IMPACT_T) {
+          const p = (t - 0.14) / (CAPTURE_IMPACT_T - 0.14);
+          return { u: p, arcY: Math.sin(p * Math.PI) * 52 };
+        }
+        const settleP = (t - CAPTURE_IMPACT_T) / (1 - CAPTURE_IMPACT_T);
+        const bounce = Math.sin(Math.min(1, settleP * 1.4) * Math.PI) * 7 * (1 - settleP * 0.5);
+        return { u: 1, arcY: bounce };
+      }
+
+      function renderBoard() {
+        const now = performance.now();
+        const pulse = 0.5 + 0.5 * Math.sin(now / 210);
+        const aura = activeTheme.aura;
+        const activeBoard = moveAnim ? moveAnim.boardBefore : game.board;
+
+        // Subtle anime board-shake right on capture impact
+        let shakeX = 0, shakeY = 0;
+        if (moveAnim && moveAnim.kind === 'stomp' && moveAnim.progress >= CAPTURE_IMPACT_T && moveAnim.progress < 0.86) {
+          const sp = (moveAnim.progress - CAPTURE_IMPACT_T) / (0.86 - CAPTURE_IMPACT_T);
+          const amp = (1 - sp) * 5.5;
+          shakeX = Math.round(Math.sin(sp * 36) * amp);
+          shakeY = Math.round(Math.cos(sp * 29) * amp * 0.75);
+        }
+        ctx.save();
+        if (shakeX || shakeY) {
+          ctx.fillStyle = '#0c0912';
+          ctx.fillRect(0, 0, boardCanvas.width, boardCanvas.height);
+          ctx.translate(shakeX, shakeY);
+        }
+        const facingMap = Chess16Skins.buildFacingMap(game.history);
+        const dirAt = (r, c) => {
+          const vec = facingMap[r][c];
+          if (!vec) return null;
+          const dvc = flipped ? -vec.dc : vec.dc;
+          const dvr = flipped ? -vec.dr : vec.dr;
+          return Chess16Skins.resolveMoveDirection(dvc, dvr);
+        };
+        const status = Chess16.getStatus(game);
+        const kingInCheck = !moveAnim && status.check ? Chess16.findKing(game.board, game.turn) : null;
+        let selectedView = null;
+
+        for (let vr = 0; vr < 8; vr++) {
+          for (let vc = 0; vc < 8; vc++) {
+            const { r, c } = viewToBoard(vr, vc);
+            const isLight = (r + c) % 2 === 0;
+            draw16BitSquare(vr, vc, isLight);
+
+            const x = vc * SQ;
+            const y = vr * SQ;
+
+            // Last move subtle luminous wash
+            if (
+              game.lastMove &&
+              ((game.lastMove.fromR === r && game.lastMove.fromC === c) ||
+                (game.lastMove.toR === r && game.lastMove.toC === c))
+            ) {
+              ctx.fillStyle = `rgba(${aura.selectRgb}, 0.20)`;
+              ctx.fillRect(x + 2, y + 2, SQ - 4, SQ - 4);
+            }
+
+            // King in check radial danger pulse (customized for NERV / Makima / Reze!)
+            if (kingInCheck && kingInCheck.r === r && kingInCheck.c === c) {
+              const sm = getSpecialMode();
+              const cg = ctx.createRadialGradient(x + SQ / 2, y + SQ / 2, 6, x + SQ / 2, y + SQ / 2, SQ * 0.56);
+              cg.addColorStop(0, `rgba(${aura.captureRgb}, 0.68)`);
+              cg.addColorStop(1, `rgba(${aura.captureRgb}, 0.14)`);
+              ctx.fillStyle = cg;
+              ctx.fillRect(x + 2, y + 2, SQ - 4, SQ - 4);
+              if (sm === 'eva-nerv') {
+                ctx.save();
+                ctx.strokeStyle = pulse > 0.5 ? '#ff2430' : '#ff8a00';
+                ctx.lineWidth = 2.2;
+                drawHexPath(ctx, x + SQ / 2, y + SQ / 2, 24 + pulse * 3, now / 800);
+                ctx.stroke();
+                ctx.restore();
+              } else if (sm === 'csm-makima') {
+                ctx.save();
+                for (let k = 0; k < 2; k++) {
+                  ctx.strokeStyle = k === 0 ? '#ffcf40' : '#e61430';
+                  ctx.lineWidth = 2;
+                  ctx.beginPath();
+                  ctx.arc(x + SQ / 2, y + SQ / 2, 20 + k * 6 + pulse * 2, 0, Math.PI * 2);
+                  ctx.stroke();
+                }
+                ctx.restore();
+              } else if (sm === 'csm-reze') {
+                ctx.save();
+                ctx.strokeStyle = pulse > 0.5 ? '#ffaa2b' : '#ff3d8a';
+                ctx.lineWidth = 2.2;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.arc(x + SQ / 2, y + SQ / 2, 24 + pulse * 3, now / 350, now / 350 + Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+              } else if (sm === 'violet-leiden') {
+                ctx.save();
+                ctx.strokeStyle = pulse > 0.5 ? '#e0485e' : '#f5d278';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(x + SQ / 2, y + SQ / 2, 23 + pulse * 2.5, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+              } else if (sm === 'franxx-mistilteinn') {
+                // Stampede Crimson-Pink Dual Horn Ring on checked King!
+                ctx.save();
+                ctx.strokeStyle = pulse > 0.5 ? '#ff2248' : '#ffd466';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(x + SQ / 2, y + SQ / 2, 23 + pulse * 3, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
+
+            // Selected piece: radiant anime spotlight + sleek glowing brackets (theme-synced)
+            if (!moveAnim && selected && selected.r === r && selected.c === c) {
+              selectedView = { x, y };
+              const sg = ctx.createRadialGradient(x + SQ / 2, y + SQ / 2 + 4, 4, x + SQ / 2, y + SQ / 2, SQ * 0.62);
+              sg.addColorStop(0, `rgba(${aura.selectRgb}, ${(0.44 + 0.16 * pulse).toFixed(2)})`);
+              sg.addColorStop(0.65, `rgba(${aura.selectRgb}, ${(0.18 + 0.08 * pulse).toFixed(2)})`);
+              sg.addColorStop(1, `rgba(${aura.selectRgb}, 0.04)`);
+              ctx.fillStyle = sg;
+              ctx.fillRect(x + 2, y + 2, SQ - 4, SQ - 4);
+
+              // Delicate glowing inner hairline rim
+              ctx.strokeStyle = `rgba(${aura.selectRgb}, ${(0.48 + 0.28 * pulse).toFixed(2)})`;
+              ctx.lineWidth = 1.5;
+              ctx.strokeRect(x + 2.5, y + 2.5, SQ - 5, SQ - 5);
+
+              // Sleek L-shaped glowing anime brackets in all 4 corners
+              const bLen = 11;
+              const drawSelBracket = (ox, oy, sx, sy) => {
+                ctx.strokeStyle = 'rgba(12, 9, 18, 0.78)';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(ox + sx * bLen, oy);
+                ctx.lineTo(ox, oy);
+                ctx.lineTo(ox, oy + sy * bLen);
+                ctx.stroke();
+                ctx.strokeStyle = pulse > 0.5 ? aura.selectHi : aura.selectMain;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+              };
+              drawSelBracket(x + 4, y + 4, 1, 1);
+              drawSelBracket(x + SQ - 4, y + 4, -1, 1);
+              drawSelBracket(x + 4, y + SQ - 4, 1, -1);
+              drawSelBracket(x + SQ - 4, y + SQ - 4, -1, -1);
+            }
+
+            // Legal move radial magic glow (clean & vibrant on both light and dark tiles)
+            const legalMatch = !moveAnim && legalForSelected.find(m => m.toR === r && m.toC === c);
+            if (legalMatch) {
+              const isCap = !!(legalMatch.capture || activeBoard[r][c]);
+              const rgb = isCap ? aura.captureRgb : aura.moveRgb;
+              const mg = ctx.createRadialGradient(x + SQ / 2, y + SQ / 2, 3, x + SQ / 2, y + SQ / 2, SQ * 0.54);
+              mg.addColorStop(0, `rgba(${rgb}, ${(isCap ? 0.36 : 0.28) + 0.12 * pulse})`);
+              mg.addColorStop(0.68, `rgba(${rgb}, ${(isCap ? 0.14 : 0.08) + 0.04 * pulse})`);
+              mg.addColorStop(1, `rgba(${rgb}, 0)`);
+              ctx.fillStyle = mg;
+              ctx.fillRect(x + 2, y + 2, SQ - 4, SQ - 4);
+              if (isCap) {
+                ctx.strokeStyle = `rgba(${rgb}, ${(0.35 + 0.25 * pulse).toFixed(2)})`;
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(x + 3, y + 3, SQ - 6, SQ - 6);
+              } else {
+                // Delicate glowing corner dots instead of a plain square box
+                ctx.fillStyle = `rgba(${rgb}, ${(0.55 + 0.35 * pulse).toFixed(2)})`;
+                for (const [dx, dy] of [[5, 5], [SQ - 7, 5], [5, SQ - 7], [SQ - 7, SQ - 7]]) {
+                  ctx.fillRect(x + dx, y + dy, 2, 2);
+                }
+              }
+            }
+
+            // Static piece sprite (skip actively animated origin squares & stomped victim)
+            const piece = activeBoard[r][c];
+            const skipStatic = moveAnim && (
+              (moveAnim.move.fromR === r && moveAnim.move.fromC === c) ||
+              (moveAnim.castleRook && moveAnim.castleRook.fromR === r && moveAnim.castleRook.fromC === c) ||
+              (moveAnim.victimPos && moveAnim.victimPos.r === r && moveAnim.victimPos.c === c)
+            );
+            if (piece && !skipStatic) {
+              const isSelected = !moveAnim && selected && selected.r === r && selected.c === c;
+              drawPiece(ctx, piece.color, piece.type, x + 4, y + 4, SQ - 8, {
+                onBoard: true,
+                animState: isSelected ? 'ready' : 'idle',
+                dir: dirAt(r, c)
+              });
+            }
+
+            // Legal move anime markers (drawn above pieces)
+            if (legalMatch) {
+              const sm = getSpecialMode();
+              if (sm) {
+                const cx = x + SQ / 2;
+                const cy = y + SQ / 2;
+                const isCap = !!(legalMatch.capture || piece);
+                ctx.save();
+                if (sm === 'eva-nerv') {
+                  if (isCap) {
+                    const hr = 22 + pulse * 2.5;
+                    ctx.strokeStyle = '#ff2430';
+                    ctx.shadowColor = '#ff2430';
+                    ctx.shadowBlur = 8;
+                    ctx.lineWidth = 2.2;
+                    drawHexPath(ctx, cx, cy, hr, now / 520);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#ffaa33';
+                    ctx.lineWidth = 1.3;
+                    drawHexPath(ctx, cx, cy, hr - 5, -now / 420);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#fff0cc';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 26, cy); ctx.lineTo(cx - 17, cy);
+                    ctx.moveTo(cx + 17, cy); ctx.lineTo(cx + 26, cy);
+                    ctx.moveTo(cx, cy - 26); ctx.lineTo(cx, cy - 17);
+                    ctx.moveTo(cx, cy + 17); ctx.lineTo(cx, cy + 26);
+                    ctx.stroke();
+                  } else {
+                    const rip = ((now / 1200) + (r + c) * 0.14) % 1;
+                    ctx.strokeStyle = `rgba(56, 242, 118, ${((1 - rip) * 0.65).toFixed(2)})`;
+                    ctx.lineWidth = 1.4;
+                    drawHexPath(ctx, cx, cy, 8 + rip * 16, Math.PI / 6);
+                    ctx.stroke();
+                    ctx.shadowColor = '#38f276';
+                    ctx.shadowBlur = 7;
+                    ctx.strokeStyle = '#38f276';
+                    ctx.lineWidth = 1.8;
+                    drawHexPath(ctx, cx, cy, 13.5 + pulse * 1.2, now / 950);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#ff2438';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 6, cy); ctx.lineTo(cx + 6, cy);
+                    ctx.moveTo(cx, cy - 6); ctx.lineTo(cx, cy + 6);
+                    ctx.stroke();
+                  }
+                } else if (sm === 'csm-makima') {
+                  if (isCap) {
+                    // Makima Crimson-Gold "BANG" Target Lock Seal
+                    ctx.strokeStyle = '#e61430';
+                    ctx.shadowColor = '#e61430';
+                    ctx.shadowBlur = 10;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 22 + pulse * 2.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#ffcf40';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 15 + pulse * 1.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 26, cy); ctx.lineTo(cx - 14, cy);
+                    ctx.moveTo(cx + 14, cy); ctx.lineTo(cx + 26, cy);
+                    ctx.moveTo(cx, cy - 26); ctx.lineTo(cx, cy - 14);
+                    ctx.moveTo(cx, cy + 14); ctx.lineTo(cx, cy + 26);
+                    ctx.stroke();
+                  } else {
+                    // Makima Hypnotic Concentric Golden Ringed Eye Waypoint
+                    const rip = ((now / 1300) + (r + c) * 0.14) % 1;
+                    ctx.strokeStyle = `rgba(245, 184, 46, ${((1 - rip) * 0.62).toFixed(2)})`;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 7 + rip * 17, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.shadowColor = '#f5b82e';
+                    ctx.shadowBlur = 8;
+                    ctx.strokeStyle = '#ffcf40';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 13 + pulse * 1.2, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#e61430';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.fillStyle = '#090204';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffcf40';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                } else if (sm === 'csm-reze') {
+                  if (isCap) {
+                    // Reze Explosive Detonator Target Lock
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(now / 450);
+                    ctx.strokeStyle = '#ff3d8a';
+                    ctx.shadowColor = '#ff3d8a';
+                    ctx.shadowBlur = 10;
+                    ctx.lineWidth = 2.4;
+                    ctx.setLineDash([8, 5]);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 23 + pulse * 2.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    drawAnimeStar(ctx, 0, 0, 14 + pulse * 2, 5, -now / 320, null, '#ffaa2b');
+                    ctx.restore();
+                  } else {
+                    // Reze Sparkling Neon Cyan-Gold Fuse Starburst Waypoint
+                    const rip = ((now / 1150) + (r + c) * 0.14) % 1;
+                    ctx.strokeStyle = `rgba(77, 232, 255, ${((1 - rip) * 0.65).toFixed(2)})`;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 6 + rip * 18, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.shadowColor = '#4de8ff';
+                    ctx.shadowBlur = 8;
+                    drawAnimeStar(ctx, cx, cy, 11 + pulse * 2, 3.5, now / 600 + r, '#ffaa2b', '#4de8ff');
+                  }
+                } else if (sm === 'violet-leiden') {
+                  if (isCap) {
+                    // Violet Crimson Wax-Seal & Antique Gold Filigree Capture Ring
+                    ctx.strokeStyle = '#e0485e';
+                    ctx.shadowColor = '#e0485e';
+                    ctx.shadowBlur = 9;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 22 + pulse * 2, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#f5d278';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([5, 4]);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 17, now / 700, now / 700 + Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                  } else {
+                    // Violet Rotating Faceted Emerald Brooch Diamond + Lake Ripple!
+                    const rip = ((now / 1450) + (r + c) * 0.16) % 1;
+                    ctx.strokeStyle = `rgba(75, 232, 184, ${((1 - rip) * 0.65).toFixed(2)})`;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 6 + rip * 17, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(Math.sin(now / 700) * 0.25);
+                    ctx.shadowColor = '#4be8b8';
+                    ctx.shadowBlur = 8;
+                    const dr = 10 + pulse * 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -dr); ctx.lineTo(dr * 0.72, 0); ctx.lineTo(0, dr); ctx.lineTo(-dr * 0.72, 0);
+                    ctx.closePath();
+                    ctx.fillStyle = '#4be8b8';
+                    ctx.fill();
+                    ctx.strokeStyle = '#f5d278';
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(-1.5, -3.5, 3, 3);
+                    ctx.restore();
+                  }
+                } else if (sm === 'franxx-mistilteinn') {
+                  if (isCap) {
+                    // Strelizia Crimson-Gold Lance Lock-On Crosshair
+                    ctx.strokeStyle = '#ff2248';
+                    ctx.shadowColor = '#ff2248';
+                    ctx.shadowBlur = 10;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 22 + pulse * 2.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#ffd466';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 26, cy - 26); ctx.lineTo(cx - 14, cy - 14);
+                    ctx.moveTo(cx + 26, cy - 26); ctx.lineTo(cx + 14, cy - 14);
+                    ctx.moveTo(cx - 26, cy + 26); ctx.lineTo(cx - 14, cy + 14);
+                    ctx.moveTo(cx + 26, cy + 26); ctx.lineTo(cx + 14, cy + 14);
+                    ctx.stroke();
+                  } else {
+                    // Jian Paired Rings: Orbiting Crimson-Pink (002) & Partner-Azure (016) Twin Energy Rings!
+                    const spin = now / 520 + (r + c) * 0.4;
+                    ctx.shadowColor = '#ff477e';
+                    ctx.shadowBlur = 7;
+                    ctx.strokeStyle = '#ff477e';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.arc(cx + Math.cos(spin) * 4.5, cy + Math.sin(spin) * 4.5, 10 + pulse, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.shadowColor = '#5ceeff';
+                    ctx.strokeStyle = '#5ceeff';
+                    ctx.beginPath();
+                    ctx.arc(cx - Math.cos(spin) * 4.5, cy - Math.sin(spin) * 4.5, 10 + pulse, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 2.4, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                }
+                ctx.restore();
+              } else if (legalMatch.capture || piece) {
+                // Sleek pulsing anime lock-on reticle brackets with glowing jewel tips
+                const inset = 5 + Math.round(pulse * 2);
+                const b = 12;
+                const drawReticle = (ox, oy, sx, sy) => {
+                  ctx.strokeStyle = 'rgba(12, 9, 18, 0.85)';
+                  ctx.lineWidth = 4.5;
+                  ctx.beginPath();
+                  ctx.moveTo(ox + sx * b, oy);
+                  ctx.lineTo(ox, oy);
+                  ctx.lineTo(ox, oy + sy * b);
+                  ctx.stroke();
+                  ctx.strokeStyle = aura.captureMain;
+                  ctx.lineWidth = 2.5;
+                  ctx.stroke();
+                  ctx.fillStyle = aura.captureTip;
+                  ctx.fillRect(ox - 1.5, oy - 1.5, 3, 3);
+                };
+                drawReticle(x + inset, y + inset, 1, 1);
+                drawReticle(x + SQ - inset, y + inset, -1, 1);
+                drawReticle(x + inset, y + SQ - inset, 1, -1);
+                drawReticle(x + SQ - inset, y + SQ - inset, -1, -1);
+              } else {
+                // Animated Anime Magic Circle Portal (dual counter-rotating rune rings + orbiting light orbs + energy ripple)
+                const cx = x + SQ / 2;
+                const cy = y + SQ / 2;
+                const phase = (r * 0.4 + c * 0.6);
+                const spinCW = now / 900 + phase;
+                const spinCCW = -now / 650 - phase;
+                const ripple = ((now / 1350) + (r + c) * 0.13) % 1;
+
+                ctx.save();
+                ctx.translate(cx, cy);
+
+                // 1. Expanding translucent energy ripple wave
+                const ripR = 6 + ripple * 19;
+                ctx.strokeStyle = `rgba(${aura.moveRgb}, ${((1 - ripple) * 0.65).toFixed(2)})`;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.arc(0, 0, ripR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // 2. Outer rotating segmented arcane circle (with subtle shadow for contrast on light tiles)
+                ctx.save();
+                ctx.rotate(spinCW);
+                ctx.setLineDash([7, 5]);
+                ctx.shadowColor = `rgba(${aura.moveRgb}, 0.9)`;
+                ctx.shadowBlur = 6;
+                ctx.strokeStyle = 'rgba(14, 10, 24, 0.55)';
+                ctx.lineWidth = 3.2;
+                ctx.beginPath();
+                ctx.arc(0, 0, 15.5, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.strokeStyle = aura.moveMain;
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+                ctx.restore();
+
+                // 3. Inner counter-rotating inscribed magic diamond-square sigil
+                ctx.save();
+                ctx.rotate(spinCCW);
+                const s = 7.6 + pulse * 0.8;
+                ctx.strokeStyle = 'rgba(14, 10, 24, 0.45)';
+                ctx.lineWidth = 2.6;
+                ctx.strokeRect(-s, -s, s * 2, s * 2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+                ctx.lineWidth = 1.2;
+                ctx.strokeRect(-s, -s, s * 2, s * 2);
+                ctx.restore();
+
+                // 4. Two luminous orbiting fairy/energy orbs along the magic circle
+                for (let k = 0; k < 2; k++) {
+                  const ang = spinCW * 1.6 + k * Math.PI;
+                  const ox = Math.cos(ang) * 15.5;
+                  const oy = Math.sin(ang) * 15.5;
+                  ctx.fillStyle = `rgba(${aura.moveRgb}, 0.55)`;
+                  ctx.beginPath();
+                  ctx.arc(ox, oy, 4.2, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.fillStyle = '#ffffff';
+                  ctx.beginPath();
+                  ctx.arc(ox, oy, 2.0, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+
+                // 5. Shimmering core crystal orb in the center
+                const coreR = 2.8 + pulse * 0.9;
+                const cg2 = ctx.createRadialGradient(0, 0, 0.5, 0, 0, coreR + 5);
+                cg2.addColorStop(0, '#ffffff');
+                cg2.addColorStop(0.45, `rgba(${aura.moveRgb}, 0.92)`);
+                cg2.addColorStop(1, `rgba(${aura.moveRgb}, 0)`);
+                ctx.fillStyle = cg2;
+                ctx.beginPath();
+                ctx.arc(0, 0, coreR + 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+              }
+            }
+          }
+        }
+
+        // Rising anime energy motes & floating diamond pointer above selected piece
+        if (selectedView) {
+          const sx = selectedView.x;
+          const sy = selectedView.y;
+          // 3 gentle rising anime light motes around the selected character
+          for (let i = 0; i < 3; i++) {
+            const p = ((now / 1100) + i / 3) % 1;
+            const mx = sx + 12 + i * 20 + Math.sin(now / 280 + i * 2) * 3;
+            const my = sy + SQ - 10 - p * (SQ - 16);
+            const ma = Math.sin(p * Math.PI) * 0.9;
+            ctx.fillStyle = `rgba(${aura.selectRgb}, ${ma.toFixed(2)})`;
+            ctx.fillRect(Math.round(mx) - 1, Math.round(my) - 1, 3, 3);
+            ctx.fillStyle = `rgba(255, 255, 255, ${(ma * 0.85).toFixed(2)})`;
+            ctx.fillRect(Math.round(mx), Math.round(my), 1, 1);
+          }
+
+          // Sleek floating shaded anime diamond-chevron pointer
+          const ax = sx + SQ / 2;
+          const ay = Math.max(8, sy - 3 + Math.sin(now / 180) * 3);
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(ax, ay + 8);
+          ctx.lineTo(ax - 7, ay);
+          ctx.lineTo(ax, ay - 3);
+          ctx.lineTo(ax + 7, ay);
+          ctx.closePath();
+          ctx.fillStyle = aura.selectMain;
+          ctx.fill();
+          ctx.strokeStyle = '#0c0912';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          // Bright top facet shine
+          ctx.beginPath();
+          ctx.moveTo(ax, ay + 3);
+          ctx.lineTo(ax - 4, ay);
+          ctx.lineTo(ax, ay - 2);
+          ctx.lineTo(ax + 4, ay);
+          ctx.closePath();
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Draw animated moving piece(s), anime capture VFX & stomp victim on top of the board
+        if (moveAnim) {
+          const t = moveAnim.progress;
+
+          // Takeoff energy ring at origin square during capture wind-up
+          if (moveAnim.kind === 'stomp' && t < 0.22) {
+            const ov = boardToView(moveAnim.move.fromR, moveAnim.move.fromC);
+            const p = t / 0.22;
+            ctx.save();
+            ctx.strokeStyle = `rgba(${aura.selectRgb}, ${(1 - p).toFixed(2)})`;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(ov.vc * SQ + SQ / 2, ov.vr * SQ + SQ - 10, 10 + p * 22, 4 + p * 8, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          if (moveAnim.victimPiece && moveAnim.victimPos) {
+            const vv = boardToView(moveAnim.victimPos.r, moveAnim.victimPos.c);
+            const vx = vv.vc * SQ + 4;
+            const vy = vv.vr * SQ + 4;
+            const vcx = vv.vc * SQ + SQ / 2;
+            const vcy = vv.vr * SQ + SQ / 2;
+
+            // Spinning anime target-lock circle under victim right before impact
+            if (moveAnim.kind === 'stomp' && t < CAPTURE_IMPACT_T) {
+              const lockP = t / CAPTURE_IMPACT_T;
+              const lr = 30 - lockP * 9;
+              ctx.save();
+              ctx.translate(vcx, vcy + 8);
+              ctx.rotate(lockP * Math.PI * 2.5);
+              ctx.strokeStyle = `rgba(${aura.captureRgb}, ${(0.45 + lockP * 0.45).toFixed(2)})`;
+              ctx.lineWidth = 2.5;
+              ctx.setLineDash([7, 5]);
+              ctx.beginPath();
+              ctx.arc(0, 0, lr, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            let vScaleY = 1;
+            let vAlpha = 1;
+            if (t >= CAPTURE_IMPACT_T) {
+              const p = (t - CAPTURE_IMPACT_T) / 0.18;
+              vScaleY = Math.max(0.10, 1 - p * 0.92);
+              vAlpha = Math.max(0, 1 - Math.max(0, t - (CAPTURE_IMPACT_T + 0.06)) / 0.16);
+            }
+            if (vAlpha > 0) {
+              drawPiece(ctx, moveAnim.victimPiece.color, moveAnim.victimPiece.type, vx, vy, SQ - 8, {
+                onBoard: true,
+                animState: 'idle',
+                dir: dirAt(moveAnim.victimPos.r, moveAnim.victimPos.c),
+                scaleY: vScaleY,
+                alpha: vAlpha
+              });
+              // Brief white hit-flash over victim right on impact
+              if (t >= CAPTURE_IMPACT_T && t < CAPTURE_IMPACT_T + 0.08) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+                ctx.beginPath();
+                ctx.arc(vcx, vcy, 22, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+
+          const drawAnimatedActor = (actor, kind) => {
+            const fromV = boardToView(actor.fromR, actor.fromC);
+            const toV = boardToView(actor.toR, actor.toC);
+            const pose = computeAnimPose(kind, t);
+            const px = (fromV.vc + (toV.vc - fromV.vc) * pose.u) * SQ + 4;
+            const py = (fromV.vr + (toV.vr - fromV.vr) * pose.u) * SQ + 4;
+            const dir = Chess16Skins.resolveMoveDirection(toV.vc - fromV.vc, toV.vr - fromV.vr);
+
+            // Luminous ghost afterimages during anime capture leap
+            if (kind === 'stomp' && t > 0.16 && t < CAPTURE_IMPACT_T + 0.04) {
+              for (const lag of [0.11, 0.055]) {
+                const gt = Math.max(0.14, t - lag);
+                const gp = computeAnimPose(kind, gt);
+                const gx = (fromV.vc + (toV.vc - fromV.vc) * gp.u) * SQ + 4;
+                const gy = (fromV.vr + (toV.vr - fromV.vr) * gp.u) * SQ + 4;
+                drawPiece(ctx, actor.piece.color, actor.piece.type, gx, gy, SQ - 8, {
+                  onBoard: false,
+                  animState: kind,
+                  progress: gt,
+                  arcY: gp.arcY,
+                  dir,
+                  alpha: lag > 0.08 ? 0.22 : 0.42
+                });
+              }
+            }
+
+            // Soft theme-synced anime motion sparkle trail during walk/jump/stomp
+            if (pose.u > 0.05 && pose.u < 0.96) {
+              for (let k = 1; k <= 3; k++) {
+                const tu = Math.max(0, pose.u - k * 0.09);
+                const tx = (fromV.vc + (toV.vc - fromV.vc) * tu) * SQ + SQ / 2;
+                const ty = (fromV.vr + (toV.vr - fromV.vr) * tu) * SQ + SQ / 2 - pose.arcY * (1 - k * 0.2);
+                const s = 6 - k;
+                ctx.fillStyle = `rgba(${aura.selectRgb}, ${(0.50 - k * 0.12).toFixed(2)})`;
+                ctx.fillRect(Math.round(tx - s / 2), Math.round(ty - s / 2), s, s);
+              }
+            }
+
+            drawPiece(ctx, actor.piece.color, actor.piece.type, px, py, SQ - 8, {
+              onBoard: true,
+              animState: kind,
+              progress: t,
+              arcY: pose.arcY,
+              dir
+            });
+          };
+
+          if (moveAnim.castleRook) {
+            drawAnimatedActor(moveAnim.castleRook, 'jump');
+          }
+          drawAnimatedActor(
+            {
+              piece: moveAnim.piece,
+              fromR: moveAnim.move.fromR,
+              fromC: moveAnim.move.fromC,
+              toR: moveAnim.move.toR,
+              toC: moveAnim.move.toC
+            },
+            moveAnim.kind
+          );
+
+          if (moveAnim.kind === 'stomp' && t >= CAPTURE_IMPACT_T) {
+            const impactPos = moveAnim.victimPos || { r: moveAnim.move.toR, c: moveAnim.move.toC };
+            const tv = boardToView(impactPos.r, impactPos.c);
+            const impactP = Math.min(1, (t - CAPTURE_IMPACT_T) / (1 - CAPTURE_IMPACT_T));
+            drawCaptureImpact(tv.vc * SQ + SQ / 2, tv.vr * SQ + SQ / 2, impactP);
+          }
+        }
+
+        // Live subtle Special Mode ambient sweep across the chessboard
+        const smBoard = getSpecialMode();
+        if (smBoard) {
+          const sweepY = ((now * 0.085) % (boardCanvas.height + 36)) - 18;
+          const rg = ctx.createLinearGradient(0, sweepY - 18, 0, sweepY + 2);
+          if (smBoard === 'eva-nerv') {
+            rg.addColorStop(0, 'rgba(255, 36, 56, 0)');
+            rg.addColorStop(0.82, 'rgba(255, 36, 56, 0.16)');
+            rg.addColorStop(1, 'rgba(255, 90, 105, 0.52)');
+          } else if (smBoard === 'csm-makima') {
+            rg.addColorStop(0, 'rgba(245, 184, 46, 0)');
+            rg.addColorStop(0.82, 'rgba(217, 20, 43, 0.14)');
+            rg.addColorStop(1, 'rgba(255, 207, 64, 0.44)');
+          } else if (smBoard === 'violet-leiden') {
+            rg.addColorStop(0, 'rgba(75, 232, 184, 0)');
+            rg.addColorStop(0.80, 'rgba(75, 232, 184, 0.12)');
+            rg.addColorStop(1, 'rgba(245, 210, 120, 0.40)');
+          } else if (smBoard === 'franxx-mistilteinn') {
+            rg.addColorStop(0, 'rgba(255, 71, 126, 0)');
+            rg.addColorStop(0.80, 'rgba(255, 71, 126, 0.16)');
+            rg.addColorStop(1, 'rgba(92, 238, 255, 0.45)');
+          } else {
+            rg.addColorStop(0, 'rgba(185, 107, 255, 0)');
+            rg.addColorStop(0.82, 'rgba(255, 61, 138, 0.16)');
+            rg.addColorStop(1, 'rgba(77, 232, 255, 0.48)');
+          }
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, sweepY - 18, boardCanvas.width, 20);
+        }
+
+        ctx.restore();
+      }
+
+      function renderLabels() {
+        const ranksEl = document.getElementById('ranksLabel');
+        const filesEl = document.getElementById('filesLabel');
+        const ranks = flipped ? ['1', '2', '3', '4', '5', '6', '7', '8'] : ['8', '7', '6', '5', '4', '3', '2', '1'];
+        const files = flipped ? ['h', 'g', 'f', 'e', 'd', 'c', 'b', 'a'] : ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+        ranksEl.innerHTML = ranks.map(r => `<span>${r}</span>`).join('');
+        filesEl.innerHTML = files.map(f => `<span>${f}</span>`).join('');
+      }
+
+      function renderCaptured() {
+        const renderTray = (elId, list, pieceColor) => {
+          const el = document.getElementById(elId);
+          el.innerHTML = '';
+          if (list.length === 0) {
+            el.innerHTML = '<span style="font-size:11px;color:#6b5882;">—</span>';
+            return;
+          }
+          for (const type of list) {
+            const c = document.createElement('canvas');
+            c.width = 24;
+            c.height = 24;
+            const cctx = c.getContext('2d');
+            drawPiece(cctx, pieceColor, type, 0, 0, 24, false);
+            el.appendChild(c);
+          }
+        };
+        renderTray('capWhite', game.captured.w, 'b');
+        renderTray('capBlack', game.captured.b, 'w');
+      }
+
+      function renderMoves() {
+        const el = document.getElementById('moveList');
+        const h = game.history;
+        let html = '';
+        for (let i = 0; i < h.length; i += 2) {
+          const num = Math.floor(i / 2) + 1;
+          const wMove = h[i] ? h[i].notation : '';
+          const bMove = h[i + 1] ? h[i + 1].notation : '';
+          html += `<div class="move-row"><span class="move-num">${num}.</span><span>${wMove}</span><span>${bMove}</span></div>`;
+        }
+        el.innerHTML = html || '<span style="color:#6b5882;font-size:12px;">ยังไม่มีการเดิน</span>';
+        el.scrollTop = el.scrollHeight;
+      }
+
+      function renderStatus() {
+        const banner = document.getElementById('statusBanner');
+        const status = Chess16.getStatus(game);
+        const sm = getSpecialMode();
+        banner.className = 'status-banner';
+
+        if (status.over) {
+          Chess16Themes.setSpecialAlert(false);
+          if (status.reason === 'checkmate') {
+            const winner = status.result === 'w' ? 'ขาว (White)' : 'ดำ (Black)';
+            banner.textContent =
+              sm === 'eva-nerv' ? `TARGET SILENCED // ${winner} ชนะ!` :
+              sm === 'csm-makima' ? `CONTROL COMPLETE // ${winner} ชนะ!` :
+              sm === 'csm-reze' ? `💥 BOOM! // ${winner} ชนะ!` :
+              sm === 'violet-leiden' ? `✉ LETTER DELIVERED // ${winner} ชนะ!` :
+              sm === 'franxx-mistilteinn' ? `♥ DARLING VICTORY // ${winner} ชนะ!` :
+              `รุกจน! ${winner} ชนะ`;
+            banner.classList.add('win');
+          } else {
+            banner.textContent = `เสมอ (${status.reason.toUpperCase()})`;
+            banner.classList.add('draw');
+          }
+          return;
+        }
+
+        const turnText = game.turn === 'w' ? 'ขาว (White)' : 'ดำ (Black)';
+        if (cpuBusy) {
+          Chess16Themes.setSpecialAlert(false);
+          banner.textContent =
+            sm === 'eva-nerv' ? 'MAGI COMPUTING...' :
+            sm === 'csm-makima' ? 'MAKIMA CALCULATING...' :
+            sm === 'csm-reze' ? 'REZE AIMING FUSE...' :
+            sm === 'violet-leiden' ? 'VIOLET COMPOSING LETTER...' :
+            sm === 'franxx-mistilteinn' ? 'STRELIZIA SYNCING...' :
+            'CPU กำลังคิด...';
+        } else if (status.check) {
+          const alertMsg =
+            sm === 'csm-makima' ? 'OBEY // BANG! KING IN CHECK' :
+            sm === 'csm-reze' ? 'PIN PULLED // BOOM! KING IN CHECK' :
+            sm === 'violet-leiden' ? '✉ URGENT DISPATCH // KING IN CHECK!' :
+            sm === 'franxx-mistilteinn' ? '⚠ STAMPEDE MODE // PROTECT DARLING!' :
+            'WARNING: KING IN CHECK // PATTERN BLUE';
+          Chess16Themes.setSpecialAlert(true, alertMsg);
+          banner.textContent =
+            sm === 'eva-nerv' ? `⚠ WARNING: รุก! // ตาเดิน: ${turnText}` :
+            sm === 'csm-makima' ? `◉ OBEY — รุก! // ตาเดิน: ${turnText}` :
+            sm === 'csm-reze' ? `💣 PIN PULLED — รุก! // ตาเดิน: ${turnText}` :
+            sm === 'violet-leiden' ? `✉ URGENT — รุก! // ตาเดิน: ${turnText}` :
+            sm === 'franxx-mistilteinn' ? `⚠ STAMPEDE — รุก! // ตาเดิน: ${turnText}` :
+            `รุก! ตาเดิน: ${turnText}`;
+          banner.classList.add('check');
+        } else {
+          Chess16Themes.setSpecialAlert(false);
+          banner.textContent =
+            sm === 'eva-nerv' ? `MAGI STANDBY // ตาเดิน: ${turnText}` :
+            sm === 'csm-makima' ? `CONTROL // ตาเดิน: ${turnText}` :
+            sm === 'csm-reze' ? `FUSE ARMED // ตาเดิน: ${turnText}` :
+            sm === 'violet-leiden' ? `CH POSTAL // ตาเดิน: ${turnText}` :
+            sm === 'franxx-mistilteinn' ? `CODE:002 SYNC // ตาเดิน: ${turnText}` :
+            `ตาเดิน: ${turnText}`;
+        }
+      }
+
+      function renderAll() {
+        renderLogo();
+        renderLabels();
+        renderBoard();
+        renderCaptured();
+        renderMoves();
+        renderStatus();
+        syncSelectPulse();
+      }
+
+      function cancelMoveAnim() {
+        if (moveAnim && moveAnim.rafId) {
+          cancelAnimationFrame(moveAnim.rafId);
+        }
+        moveAnim = null;
+      }
+
+      function triggerChessCutIn(piece, badge, extra) {
+        if (!piece || typeof AnimeCutIn === 'undefined') return;
+        const skin = Chess16Skins.getSkinFor(skinSelection, piece.color, piece.type);
+        const sideLbl = piece.color === 'w' ? 'White' : 'Black';
+        AnimeCutIn.show(Object.assign({
+          skinId: skin.id,
+          pieceType: piece.type,
+          badge,
+          subTag: `${sideLbl} ${PIECE_EN[piece.type] || ''}`.trim(),
+          spriteImg: skinImages[skin.id] || null,
+          themeAura: activeTheme.aura,
+          sfxEnabled,
+          drawFallback: (pctx, x, y, sz) => {
+            pctx.drawImage(spriteCache[piece.color + piece.type], x, y, sz, sz);
+          }
+        }, extra || {}));
+      }
+
+      function playAnimatedMove(move, onDone) {
+        const piece = game.board[move.fromR][move.fromC];
+        const kind = Chess16Skins.classifyMoveAnim(move, piece);
+        const dist = Math.hypot(move.toR - move.fromR, move.toC - move.fromC);
+        const duration =
+          kind === 'stomp' ? 860 :
+          kind === 'jump' ? 640 :
+          Math.min(820, Math.round(380 + dist * 95));
+
+        const victimPos = move.capture
+          ? (move.ep ? { r: move.fromR, c: move.toC } : { r: move.toR, c: move.toC })
+          : null;
+        const victimPiece = victimPos ? game.board[victimPos.r][victimPos.c] : null;
+
+        let castleRook = null;
+        if (move.castle === 'K') {
+          castleRook = { piece: game.board[move.fromR][7], fromR: move.fromR, fromC: 7, toR: move.fromR, toC: 5 };
+        } else if (move.castle === 'Q') {
+          castleRook = { piece: game.board[move.fromR][0], fromR: move.fromR, fromC: 0, toR: move.fromR, toC: 3 };
+        }
+
+        const nextGame = Chess16.makeMove(game, move);
+        const nextStatus = Chess16.getStatus(nextGame);
+        selected = null;
+        legalForSelected = [];
+        syncSelectPulse();
+
+        moveAnim = {
+          move,
+          piece,
+          kind,
+          boardBefore: game.board,
+          nextGame,
+          nextStatus,
+          victimPos,
+          victimPiece,
+          castleRook,
+          startTime: performance.now(),
+          duration,
+          progress: 0,
+          jumpPlayed: false,
+          impactPlayed: false,
+          cutInPlayed: false,
+          rafId: null
+        };
+
+        const step = (now) => {
+          if (!moveAnim) return;
+          const t = Math.min(1, (now - moveAnim.startTime) / moveAnim.duration);
+          moveAnim.progress = t;
+
+          if (!moveAnim.jumpPlayed && t >= 0.12 && (kind === 'jump' || kind === 'stomp' || castleRook)) {
+            moveAnim.jumpPlayed = true;
+            SFX.jump();
+          }
+          if (!moveAnim.impactPlayed && kind === 'stomp' && t >= CAPTURE_IMPACT_T) {
+            moveAnim.impactPlayed = true;
+            SFX.capture();
+            moveAnim.cutInPlayed = true;
+            const isMate = moveAnim.nextStatus && moveAnim.nextStatus.over && moveAnim.nextStatus.reason === 'checkmate';
+            const bigCap = moveAnim.victimPiece && (moveAnim.victimPiece.type === 'q' || moveAnim.victimPiece.type === 'r');
+            const badge = isMate ? '★ CHECKMATE!' : (bigCap ? '★ CRITICAL CAPTURE!' : '★ CAPTURE!');
+            triggerChessCutIn(moveAnim.piece, badge, isMate ? { duration: 1050 } : null);
+          }
+
+          renderBoard();
+
+          if (t < 1) {
+            moveAnim.rafId = requestAnimationFrame(step);
+          } else {
+            const finished = moveAnim;
+            moveAnim = null;
+            game = finished.nextGame;
+            const status = finished.nextStatus || Chess16.getStatus(game);
+            if (status.over && status.reason === 'checkmate') {
+              SFX.win();
+              if (!finished.cutInPlayed) {
+                const actor = finished.move.promo
+                  ? { color: finished.piece.color, type: finished.move.promo }
+                  : finished.piece;
+                triggerChessCutIn(actor, '★ CHECKMATE!', { duration: 980 });
+                scheduleCheckmateOverlay(game, status.result, 960);
+              } else {
+                scheduleCheckmateOverlay(game, status.result, 760);
+              }
+            } else if (status.check) {
+              SFX.check();
+              if (!finished.cutInPlayed) {
+                const actor = finished.move.promo
+                  ? { color: finished.piece.color, type: finished.move.promo }
+                  : finished.piece;
+                triggerChessCutIn(actor, '⚡ CHECK! / รุก!');
+              }
+            } else {
+              if (finished.kind !== 'stomp') SFX.move();
+              if (finished.move.promo && !finished.cutInPlayed) {
+                triggerChessCutIn({ color: finished.piece.color, type: finished.move.promo }, '★ PROMOTION!');
+              }
+            }
+            renderAll();
+            if (onDone) onDone(status);
+          }
+        };
+
+        moveAnim.rafId = requestAnimationFrame(step);
+      }
+
+      function commitMove(move) {
+        playAnimatedMove(move, (status) => {
+          if (!status.over && vsCpu && game.turn === Chess16.BLACK) {
+            cpuBusy = true;
+            renderStatus();
+            cpuTimer = setTimeout(() => {
+              cpuTimer = null;
+              const cpuMove = Chess16.pickBestMove(game, 2);
+              cpuBusy = false;
+              if (cpuMove) {
+                playAnimatedMove(cpuMove);
+              } else {
+                renderAll();
+              }
+            }, 220);
+          }
+        });
+      }
+
+      function openPromoDialog(moves) {
+        pendingPromoMoves = moves;
+        const overlay = document.getElementById('promoOverlay');
+        const choices = document.getElementById('promoChoices');
+        choices.innerHTML = '';
+        const names = { q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' };
+        for (const m of moves) {
+          const btn = document.createElement('button');
+          btn.className = 'promo-btn';
+          const c = document.createElement('canvas');
+          c.width = 48;
+          c.height = 48;
+          const cctx = c.getContext('2d');
+          drawPiece(cctx, game.turn, m.promo, 0, 0, 48, false);
+          btn.appendChild(c);
+          const lbl = document.createElement('span');
+          lbl.textContent = names[m.promo];
+          btn.appendChild(lbl);
+          btn.onclick = () => {
+            overlay.classList.remove('open');
+            pendingPromoMoves = null;
+            commitMove(m);
+          };
+          choices.appendChild(btn);
+        }
+        overlay.classList.add('open');
+      }
+
+      boardCanvas.addEventListener('click', (e) => {
+        if (moveAnim || cpuBusy || pendingPromoMoves) return;
+        const status = Chess16.getStatus(game);
+        if (status.over) return;
+        if (vsCpu && game.turn === Chess16.BLACK) return;
+
+        const rect = boardCanvas.getBoundingClientRect();
+        const vc = Math.floor(((e.clientX - rect.left) / rect.width) * 8);
+        const vr = Math.floor(((e.clientY - rect.top) / rect.height) * 8);
+        if (vr < 0 || vr > 7 || vc < 0 || vc > 7) return;
+        const { r, c } = viewToBoard(vr, vc);
+
+        const matchingMoves = legalForSelected.filter(m => m.toR === r && m.toC === c);
+        if (matchingMoves.length > 0) {
+          if (matchingMoves.length > 1 && matchingMoves[0].promo) {
+            openPromoDialog(matchingMoves);
+          } else {
+            commitMove(matchingMoves[0]);
+          }
+          return;
+        }
+
+        const clickedPiece = game.board[r][c];
+        if (clickedPiece && clickedPiece.color === game.turn) {
+          selected = { r, c };
+          legalForSelected = Chess16.getLegalMoves(game, r, c);
+          SFX.select();
+          renderBoard();
+          syncSelectPulse();
+        } else {
+          selected = null;
+          legalForSelected = [];
+          renderBoard();
+          syncSelectPulse();
+        }
+      });
+
+      document.getElementById('btnModeCpu').onclick = () => {
+        vsCpu = true;
+        document.getElementById('btnModeCpu').classList.add('active');
+        document.getElementById('btnMode2p').classList.remove('active');
+        resetGame();
+      };
+
+      document.getElementById('btnMode2p').onclick = () => {
+        vsCpu = false;
+        document.getElementById('btnMode2p').classList.add('active');
+        document.getElementById('btnModeCpu').classList.remove('active');
+        resetGame();
+      };
+
+      document.getElementById('btnUndo').onclick = () => {
+        if (moveAnim || cpuBusy || pendingPromoMoves) return;
+        if (vsCpu && game.turn === Chess16.WHITE && game.history.length >= 2) {
+          game = Chess16.undoMove(Chess16.undoMove(game));
+        } else {
+          game = Chess16.undoMove(game);
+        }
+        selected = null;
+        legalForSelected = [];
+        renderAll();
+      };
+
+      document.getElementById('btnFlip').onclick = () => {
+        flipped = !flipped;
+        renderAll();
+      };
+
+      document.getElementById('btnSfx').onclick = (e) => {
+        sfxEnabled = !sfxEnabled;
+        e.target.textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+        e.target.classList.toggle('active', sfxEnabled);
+      };
+
+      const PIECE_EN = { k: 'King', q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight', p: 'Pawn' };
+      const skinOverlay = document.getElementById('skinOverlay');
+      let skinModalSide = 'w';
+      let skinModalTarget = 'q'; // 'k'|'q'|'r'|'b'|'n'|'p'|'all'
+
+      function drawSkinSample(targetCtx, skinId, color, type, size) {
+        targetCtx.imageSmoothingEnabled = false;
+        const skin = Chess16Skins.SKINS[skinId] || Chess16Skins.SKINS.classic;
+        const img = skin.type === 'sheet' ? skinImages[skin.id] : null;
+        if (img && img.complete && img.naturalWidth > 0) {
+          const [fr, fc] = Chess16Skins.getAnimFrame(skin, type, 'idle', 0, null);
+          const cs = skin.cellSize || 32;
+          targetCtx.drawImage(img, fc * cs, fr * cs, cs, cs, 0, 0, size, size);
+        } else {
+          targetCtx.drawImage(spriteCache[color + type], 0, 0, size, size);
+        }
+      }
+
+      function renderSkinModal() {
+        document.getElementById('tabSkinWhite').classList.toggle('active', skinModalSide === 'w');
+        document.getElementById('tabSkinBlack').classList.toggle('active', skinModalSide === 'b');
+        document.getElementById('btnSkinTargetAll').classList.toggle('active', skinModalTarget === 'all');
+
+        const sideName = skinModalSide === 'w' ? 'White (ขาว)' : 'Black (ดำ)';
+        document.getElementById('skinTargetHint').textContent =
+          skinModalTarget === 'all'
+            ? `กำลังแก้: ${sideName} ทุกตัว`
+            : `กำลังแก้: ${sideName} — ${Chess16Skins.PIECE_LABELS[skinModalTarget]}`;
+
+        // 1. Render 6 clickable piece slots
+        const slotsEl = document.getElementById('skinSlots');
+        slotsEl.innerHTML = '';
+        for (const type of Chess16Skins.PIECE_TYPES) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'slot-card' + (skinModalTarget === type || skinModalTarget === 'all' ? ' active' : '');
+          const c = document.createElement('canvas');
+          c.width = 40;
+          c.height = 40;
+          drawPiece(c.getContext('2d'), skinModalSide, type, 0, 0, 40, false);
+          btn.appendChild(c);
+
+          const pName = document.createElement('div');
+          pName.className = 'slot-piece';
+          pName.textContent = PIECE_EN[type];
+          btn.appendChild(pName);
+
+          const sTag = document.createElement('div');
+          sTag.className = 'slot-skin-tag';
+          sTag.textContent = Chess16Skins.getSkinDisplayName(skinSelection[skinModalSide][type]);
+          btn.appendChild(sTag);
+
+          btn.onclick = () => {
+            skinModalTarget = type;
+            SFX.select();
+            renderSkinModal();
+          };
+          slotsEl.appendChild(btn);
+        }
+
+        // 2. Render visual skin gallery grouped by series
+        const gallery = document.getElementById('skinGallery');
+        gallery.innerHTML = '';
+        const previewType = skinModalTarget === 'all' ? 'q' : skinModalTarget;
+        const equippedId = skinModalTarget === 'all'
+          ? (Chess16Skins.PIECE_TYPES.every(t => skinSelection[skinModalSide][t] === skinSelection[skinModalSide].k)
+              ? skinSelection[skinModalSide].k
+              : null)
+          : skinSelection[skinModalSide][skinModalTarget];
+
+        for (const group of Chess16Skins.getSkinGroups()) {
+          const header = document.createElement('div');
+          header.className = 'skin-group-title';
+          header.textContent = group.label || 'Default / เดี่ยว';
+          gallery.appendChild(header);
+
+          const cards = document.createElement('div');
+          cards.className = 'skin-cards';
+          for (const item of group.items) {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'skin-card' + (item.id === equippedId ? ' equipped' : '');
+
+            const c = document.createElement('canvas');
+            c.width = 48;
+            c.height = 48;
+            drawSkinSample(c.getContext('2d'), item.id, skinModalSide, previewType, 48);
+            card.appendChild(c);
+
+            const lbl = document.createElement('div');
+            lbl.className = 'skin-card-name';
+            lbl.textContent = item.label;
+            card.appendChild(lbl);
+
+            card.onclick = () => {
+              skinSelection = skinModalTarget === 'all'
+                ? Chess16Skins.setSideSkin(skinSelection, skinModalSide, item.id)
+                : Chess16Skins.setPieceSkin(skinSelection, skinModalSide, skinModalTarget, item.id);
+              saveSkinSelection();
+              SFX.select();
+              renderAll();
+              renderSkinModal();
+            };
+            cards.appendChild(card);
+          }
+          gallery.appendChild(cards);
+        }
+      }
+
+      document.getElementById('tabSkinWhite').onclick = () => {
+        skinModalSide = 'w';
+        renderSkinModal();
+      };
+      document.getElementById('tabSkinBlack').onclick = () => {
+        skinModalSide = 'b';
+        renderSkinModal();
+      };
+      document.getElementById('btnSkinTargetAll').onclick = () => {
+        skinModalTarget = skinModalTarget === 'all' ? 'q' : 'all';
+        SFX.select();
+        renderSkinModal();
+      };
+      document.getElementById('btnSkinResetSide').onclick = () => {
+        skinSelection = Chess16Skins.setSideSkin(skinSelection, skinModalSide, 'classic');
+        saveSkinSelection();
+        renderAll();
+        renderSkinModal();
+      };
+
+      document.getElementById('btnSkins').onclick = () => {
+        renderSkinModal();
+        skinOverlay.classList.add('open');
+      };
+
+      document.getElementById('btnSkinClose').onclick = () => {
+        skinOverlay.classList.remove('open');
+      };
+
+      skinOverlay.addEventListener('click', (e) => {
+        if (e.target === skinOverlay) skinOverlay.classList.remove('open');
+      });
+
+      const checkmateOverlay = document.getElementById('checkmateOverlay');
+      const mateCanvas = document.getElementById('mateCanvas');
+      const mctx = mateCanvas.getContext('2d');
+      let mateAnim = null;
+      let mateDelayTimer = null;
+      let lastMatePayload = null;
+
+      function hexToRgbStr(hex) {
+        const m = /^#?([0-9a-f]{6})$/i.exec(hex || '#f2c14e');
+        const n = m ? parseInt(m[1], 16) : 0xf2c14e;
+        return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+      }
+
+      function formatSkinPieceParts(color, type) {
+        const skin = Chess16Skins.getSkinFor(skinSelection, color, type);
+        return {
+          skinId: skin.id,
+          accent: skin.accent || activeTheme.aura.selectMain,
+          skinName: Chess16Skins.getSkinDisplayName(skin.id),
+          pieceTag: `(${PIECE_EN[type]})`
+        };
+      }
+
+      function closeCheckmateOverlay() {
+        if (mateDelayTimer) {
+          clearTimeout(mateDelayTimer);
+          mateDelayTimer = null;
+        }
+        if (mateAnim && mateAnim.rafId) {
+          cancelAnimationFrame(mateAnim.rafId);
+        }
+        mateAnim = null;
+        checkmateOverlay.classList.remove('open');
+      }
+
+      function wrapLabelLines(targetCtx, skinName, pieceTag, maxTextW) {
+        const single = `${skinName} ${pieceTag}`;
+        if (targetCtx.measureText(single).width <= maxTextW) return [single];
+
+        // Wrap skinName on word / parenthesis boundaries so long skin names never overflow
+        const tokens = skinName.replace(/\s*\(/g, ' (').trim().split(/\s+/);
+        const lines = [];
+        let cur = '';
+        for (const tok of tokens) {
+          const cand = cur ? `${cur} ${tok}` : tok;
+          if (cur && targetCtx.measureText(cand).width > maxTextW) {
+            lines.push(cur);
+            cur = tok;
+          } else {
+            cur = cand;
+          }
+        }
+        if (cur) lines.push(cur);
+
+        // Append pieceTag onto last line if it fits; otherwise give it its own clean line
+        const last = lines[lines.length - 1];
+        if (last && targetCtx.measureText(`${last} ${pieceTag}`).width <= maxTextW) {
+          lines[lines.length - 1] = `${last} ${pieceTag}`;
+        } else {
+          lines.push(pieceTag);
+        }
+        return lines;
+      }
+
+      function drawNameplate(targetCtx, cx, topY, parts, accentColor, bgColor, textColor, bounds, opts) {
+        const o = opts || {};
+        targetCtx.font = 'bold 11px Courier New, monospace';
+        const padX = 9;
+        const padY = 5;
+        const lineH = 14;
+        const minX = bounds ? bounds.minX : 10;
+        const maxX = bounds ? bounds.maxX : mateCanvas.width - 10;
+        const maxBoxW = Math.max(92, maxX - minX);
+        const maxTextW = maxBoxW - padX * 2;
+
+        const prefix = o.star ? '★ ' : '';
+        const lines = wrapLabelLines(targetCtx, prefix + parts.skinName, parts.pieceTag, maxTextW);
+        const widest = Math.max(...lines.map(l => targetCtx.measureText(l).width));
+        const w = Math.min(maxBoxW, Math.ceil(widest) + padX * 2);
+        const h = lines.length * lineH + padY * 2;
+        const x = Math.max(minX, Math.min(maxX - w, Math.round(cx - w / 2)));
+        const y = Math.max(6, Math.min(mateCanvas.height - h - 6, Math.round(topY)));
+
+        const cut = 5;
+        const traceChamfer = (bx, by, bw, bh, c) => {
+          targetCtx.beginPath();
+          targetCtx.moveTo(bx + c, by);
+          targetCtx.lineTo(bx + bw, by);
+          targetCtx.lineTo(bx + bw, by + bh - c);
+          targetCtx.lineTo(bx + bw - c, by + bh);
+          targetCtx.lineTo(bx, by + bh);
+          targetCtx.lineTo(bx, by + c);
+          targetCtx.closePath();
+        };
+
+        targetCtx.save();
+        targetCtx.globalAlpha = o.alpha !== undefined ? o.alpha : 1;
+
+        // Deep drop shadow & neon glow rim
+        targetCtx.shadowColor = accentColor;
+        targetCtx.shadowBlur = o.star ? 14 : 8;
+        traceChamfer(x - 1, y - 1, w + 2, h + 2, cut);
+        targetCtx.fillStyle = '#07040e';
+        targetCtx.fill();
+        targetCtx.shadowBlur = 0;
+
+        // Glassy dark obsidian interior
+        traceChamfer(x, y, w, h, cut);
+        targetCtx.fillStyle = bgColor;
+        targetCtx.fill();
+        targetCtx.strokeStyle = accentColor;
+        targetCtx.lineWidth = 1.6;
+        targetCtx.stroke();
+
+        // Sleek glowing top & left accent energy trim
+        targetCtx.fillStyle = accentColor;
+        targetCtx.fillRect(x + cut, y, w - cut, 2);
+        targetCtx.fillRect(x, y + cut, 3, h - cut);
+
+        targetCtx.fillStyle = textColor;
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        for (let i = 0; i < lines.length; i++) {
+          targetCtx.fillText(lines[i], x + w / 2 + 1, y + padY + lineH * (i + 0.5) + 0.5, maxTextW);
+        }
+        targetCtx.restore();
+      }
+
+      function drawPixelCrown(targetCtx, cx, cy, scale, rot, alpha, broken) {
+        targetCtx.save();
+        targetCtx.globalAlpha = alpha;
+        targetCtx.translate(cx, cy);
+        targetCtx.rotate(rot);
+        targetCtx.scale(scale, scale);
+
+        // Soft gold glow behind crown
+        targetCtx.shadowColor = '#ffd859';
+        targetCtx.shadowBlur = 10;
+
+        const drawHalf = (side, ox, oy, ang) => {
+          targetCtx.save();
+          targetCtx.translate(ox, oy);
+          targetCtx.rotate(ang);
+          targetCtx.fillStyle = '#09060e';
+          targetCtx.fillRect(side < 0 ? -13 : 0, -9, 13, 15);
+          targetCtx.fillStyle = '#f2c14e';
+          if (side < 0) {
+            targetCtx.fillRect(-12, -3, 12, 8);
+            targetCtx.fillRect(-12, -8, 3, 5);
+            targetCtx.fillRect(-5, -8, 4, 5);
+            targetCtx.fillStyle = '#fff5c0';
+            targetCtx.fillRect(-10, -1, 8, 2);
+            targetCtx.fillStyle = '#ff3868';
+            targetCtx.fillRect(-9, 1, 3, 3);
+          } else {
+            targetCtx.fillRect(0, -3, 12, 8);
+            targetCtx.fillRect(1, -8, 4, 5);
+            targetCtx.fillRect(9, -8, 3, 5);
+            targetCtx.fillStyle = '#fff5c0';
+            targetCtx.fillRect(2, -1, 8, 2);
+            targetCtx.fillStyle = '#ff3868';
+            targetCtx.fillRect(6, 1, 3, 3);
+          }
+          targetCtx.restore();
+        };
+
+        if (!broken) {
+          drawHalf(-1, 0, 0, 0);
+          drawHalf(1, 0, 0, 0);
+        } else {
+          drawHalf(-1, -4, 1, -0.26);
+          drawHalf(1, 4, 2, 0.28);
+        }
+        targetCtx.restore();
+      }
+
+      function openCheckmateOverlay(finalGame, winnerColor) {
+        closeCheckmateOverlay();
+        if (typeof AnimeCutIn !== 'undefined') AnimeCutIn.clear();
+        lastMatePayload = { finalGame, winnerColor };
+
+        const loserColor = winnerColor === Chess16.WHITE ? Chess16.BLACK : Chess16.WHITE;
+        const contributors = Chess16.getCheckmateContributors(finalGame.board, loserColor);
+        const winnerLabel = winnerColor === Chess16.WHITE ? '♔ ขาว (White)' : '♚ ดำ (Black)';
+        const n = contributors.length;
+        const smMate = getSpecialMode();
+        const badgeSpan = document.querySelector('#checkmateOverlay .mate-badge span');
+        if (badgeSpan) {
+          badgeSpan.textContent =
+            smMate === 'eva-nerv' ? '⚠ NERV OPERATION COMPLETE • PATTERN SILENCED ⚠' :
+            smMate === 'csm-makima' ? '◉ CONTROL DEVIL • พิธีบีบขยี้ & 「BANG.」 ◉' :
+            smMate === 'csm-reze' ? '💣 BOMB DEVIL • PULL THE PIN — BOOM!! 💥' :
+            smMate === 'violet-leiden' ? '✉ AUTO MEMORIES DOLL • FINAL LETTER SEALED ✉' :
+            smMate === 'franxx-mistilteinn' ? '♦ CODE:002 • STRELIZIA QUEEN PIKE — DARLING! ♦' :
+            '★ FINISHING BLOW • รุกฆาต ★';
+        }
+        document.getElementById('mateSub').textContent =
+          smMate === 'eva-nerv' ? `${winnerLabel} VICTORY // MAGI CONFIRMED — ${n} ยูนิตปิดเกมล้อมคิง` :
+          smMate === 'csm-makima' ? `${winnerLabel} OBEY // โซ่ควบคุม & พิธีบีบขยี้ — ${n} หมากปิดเกมล้อมคิง` :
+          smMate === 'csm-reze' ? `${winnerLabel} BOOM!! // ดึงสลักระเบิดปิดฉาก — ${n} หมากปิดเกมล้อมคิง` :
+          smMate === 'violet-leiden' ? `${winnerLabel} DELIVERED // ปิดผนึกจดหมายคำพิพากษา — ${n} หมากปิดเกมล้อมคิง` :
+          smMate === 'franxx-mistilteinn' ? `${winnerLabel} SYNC MAX // หอก Strelizia & ปีกนกเจี้ยน — ${n} หมากปิดเกมล้อมคิง` :
+          `${winnerLabel} ชนะ! • ${n} หมากปิดเกมล้อมคิงเรียบร้อย`;
+
+        // Lead finisher quote bar synced with skins.js
+        const leadEntry = contributors.find(c => c.direct) || contributors[0];
+        const leadSkin = leadEntry
+          ? Chess16Skins.getSkinFor(skinSelection, leadEntry.piece.color, leadEntry.piece.type)
+          : Chess16Skins.SKINS.classic;
+        const leadMeta = Chess16Skins.getSkinCutInData(leadSkin.id);
+        const quoteBar = document.getElementById('mateQuoteBar');
+        quoteBar.style.setProperty('--mate-accent', leadMeta.accent);
+        document.getElementById('mateQuoteText').textContent = `「${leadMeta.quote}」`;
+        document.getElementById('mateQuoteSpeaker').textContent =
+          `— ${leadMeta.name} (${PIECE_EN[leadEntry ? leadEntry.piece.type : 'q']})`;
+
+        checkmateOverlay.classList.add('open');
+
+        const W = mateCanvas.width;
+        const H = mateCanvas.height;
+        const kingPos =
+          n === 1 ? { x: 492, y: 226 } :
+          n === 3 ? { x: 360, y: 244 } :
+          { x: 360, y: 230 };
+
+        const presets = {
+          1: [[204, 214]],
+          2: [[144, 214], [576, 214]],
+          3: [[360, 72], [142, 314], [578, 314]],
+          4: [[144, 84], [576, 84], [144, 318], [576, 318]],
+          5: [[360, 66], [126, 166], [594, 166], [144, 336], [576, 336]]
+        };
+        const attackerSize = n >= 5 ? 82 : n === 4 ? 90 : n === 3 ? 96 : n === 2 ? 108 : 116;
+
+        const slots = contributors.map((entry, i) => {
+          let tx, ty;
+          if (presets[n] && presets[n][i]) {
+            [tx, ty] = presets[n][i];
+          } else {
+            const angle = -Math.PI / 2 + (i * Math.PI * 2) / n;
+            tx = W / 2 + Math.cos(angle) * 245;
+            ty = H / 2 + Math.sin(angle) * 145;
+          }
+          const isLeft = tx < kingPos.x - 18;
+          const isRight = tx > kingPos.x + 18;
+          const dir = isLeft ? 'right' : (isRight ? 'left' : (ty < kingPos.y ? 'down' : 'up'));
+          const labelBounds = n === 1
+            ? { minX: 16, maxX: 382 }
+            : isLeft
+              ? { minX: 10, maxX: Math.max(150, kingPos.x - 94) }
+              : isRight
+                ? { minX: Math.min(W - 150, kingPos.x + 94), maxX: W - 10 }
+                : { minX: kingPos.x - 156, maxX: kingPos.x + 156 };
+          const label = formatSkinPieceParts(entry.piece.color, entry.piece.type);
+          const accent = label.accent || activeTheme.aura.selectMain;
+          return {
+            piece: entry.piece,
+            direct: entry.direct,
+            tx,
+            ty,
+            sx: kingPos.x + (tx - kingPos.x) * 1.95,
+            sy: kingPos.y + (ty - kingPos.y) * 1.95,
+            dir,
+            baseSize: entry.direct && n > 1 ? Math.round(attackerSize * 1.06) : attackerSize,
+            labelBounds,
+            label,
+            accent,
+            accentRgb: hexToRgbStr(accent)
+          };
+        });
+
+        const kingLabel = formatSkinPieceParts(loserColor, 'k');
+        const kingBounds = n === 1
+          ? { minX: 396, maxX: W - 16 }
+          : { minX: kingPos.x - 128, maxX: kingPos.x + 128 };
+
+        // Ambient drifting anime sparkle motes & 4-point stars
+        const motes = Array.from({ length: 30 }, (_, i) => ({
+          x: ((i * 89) % W),
+          y: ((i * 53) % H),
+          vy: 14 + (i % 5) * 8,
+          vx: ((i % 3) - 1) * 7,
+          r: 2.5 + (i % 4) * 1.6,
+          phase: i * 0.9,
+          star: i % 3 === 0,
+          colIdx: i % Math.max(1, slots.length)
+        }));
+
+        // Golden shards bursting from King's crown at impact
+        const crownShards = Array.from({ length: 10 }, (_, i) => {
+          const ang = -Math.PI + (i / 9) * Math.PI + ((i % 2) ? 0.15 : -0.15);
+          return {
+            vx: Math.cos(ang) * (55 + (i % 4) * 28),
+            vy: Math.sin(ang) * (65 + (i % 3) * 30) - 25,
+            rot: (i % 2 ? 1 : -1) * (4 + (i % 3) * 2),
+            sz: 3 + (i % 3)
+          };
+        });
+
+        const IMPACT_MS = 680;
+        const startTime = performance.now();
+        mateAnim = { rafId: null, impactPlayed: false, pinPlayed: false };
+
+        const drawControlChain = (tctx, x1, y1, x2, y2, prog, timeSec) => {
+          const ex = x1 + (x2 - x1) * prog;
+          const ey = y1 + (y2 - y1) * prog;
+          const dist = Math.hypot(ex - x1, ey - y1);
+          const ang = Math.atan2(ey - y1, ex - x1);
+          const links = Math.max(3, Math.floor(dist / 13));
+          tctx.save();
+          // Soft crimson chain aura
+          tctx.strokeStyle = 'rgba(217, 20, 43, 0.35)';
+          tctx.lineWidth = 8;
+          tctx.beginPath();
+          tctx.moveTo(x1, y1);
+          tctx.lineTo(ex, ey);
+          tctx.stroke();
+
+          for (let k = 0; k <= links; k++) {
+            const u = k / links;
+            const wave = prog < 1 ? Math.sin(u * Math.PI * 3 - timeSec * 18) * 5 * (1 - prog) : 0;
+            const nx = -Math.sin(ang) * wave;
+            const ny = Math.cos(ang) * wave;
+            const lx = x1 + (ex - x1) * u + nx;
+            const ly = y1 + (ey - y1) * u + ny;
+            tctx.save();
+            tctx.translate(lx, ly);
+            tctx.rotate(ang);
+            tctx.strokeStyle = '#090204';
+            tctx.lineWidth = 4.6;
+            tctx.beginPath();
+            tctx.ellipse(0, 0, 6.5, k % 2 === 0 ? 3.4 : 2.0, 0, 0, Math.PI * 2);
+            tctx.stroke();
+            tctx.strokeStyle = k % 2 === 0 ? '#e6192e' : '#ffcf40';
+            tctx.lineWidth = 2.1;
+            tctx.stroke();
+            tctx.restore();
+          }
+          tctx.restore();
+        };
+
+        const drawGrenadePin = (tctx, cx, cy, yankP) => {
+          // Iconic Reze Choker Grenade Pull-Ring Pin yanking sideways with metallic flash!
+          const pullX = Math.max(0, yankP) * 54;
+          const rot = Math.max(0, yankP) * 0.85;
+          const alpha = yankP > 0.85 ? Math.max(0, 1 - (yankP - 0.85) / 0.15) : 1;
+          tctx.save();
+          tctx.globalAlpha = alpha;
+          tctx.translate(cx + pullX, cy - Math.sin(Math.min(1, yankP) * Math.PI) * 14);
+          tctx.rotate(rot);
+          // Pin shaft
+          tctx.fillStyle = '#09060e';
+          tctx.fillRect(-19, -3, 20, 6);
+          tctx.fillStyle = '#d6d4e0';
+          tctx.fillRect(-18, -2, 18, 4);
+          tctx.fillStyle = '#ffffff';
+          tctx.fillRect(-17, -2, 15, 1.5);
+          // Pull ring
+          tctx.strokeStyle = '#09060e';
+          tctx.lineWidth = 5.5;
+          tctx.beginPath();
+          tctx.arc(8, 0, 10, 0, Math.PI * 2);
+          tctx.stroke();
+          tctx.strokeStyle = '#ffe8a6';
+          tctx.lineWidth = 2.6;
+          tctx.shadowColor = '#ffaa2b';
+          tctx.shadowBlur = 10;
+          tctx.stroke();
+          // Metallic glint star as pin snaps free!
+          if (yankP > 0.05 && yankP < 0.65) {
+            drawAnimeStar(tctx, -18, 0, 11, 3, yankP * 6, '#ffffff', '#ffaa2b');
+          }
+          tctx.restore();
+        };
+
+        const frame = (now) => {
+          if (!mateAnim) return;
+          const elapsed = now - startTime;
+          const sec = elapsed / 1000;
+          const intro = Math.min(1, elapsed / 560);
+          const ease = 1 - Math.pow(1 - intro, 3);
+          const impactPassed = elapsed >= IMPACT_MS;
+          const impactSec = Math.max(0, (elapsed - IMPACT_MS) / 1000);
+
+          if (smMate === 'csm-reze' && elapsed >= 420 && !mateAnim.pinPlayed) {
+            mateAnim.pinPlayed = true;
+            SFX.rezePin();
+          }
+          if (impactPassed && !mateAnim.impactPlayed) {
+            mateAnim.impactPlayed = true;
+            if (smMate === 'csm-makima') SFX.makimaBang();
+            else if (smMate === 'csm-reze') SFX.rezeBoom();
+            else if (smMate === 'violet-leiden') SFX.violetSeal();
+            else if (smMate === 'franxx-mistilteinn') SFX.zeroTwoLance();
+            else SFX.mateImpact();
+          }
+
+          const aura = activeTheme.aura;
+          mctx.imageSmoothingEnabled = false;
+
+          // Dramatic camera impact micro-shake (extended chain-detonation rumble for Reze!)
+          let camX = 0, camY = 0;
+          const shakeDur = smMate === 'csm-reze' ? 520 : 320;
+          if (impactPassed && elapsed < IMPACT_MS + shakeDur) {
+            const sp = (elapsed - IMPACT_MS) / shakeDur;
+            const amp = (1 - sp) * (smMate === 'csm-reze' ? 10.5 : 8.0);
+            camX = Math.round(Math.sin(sp * 46) * amp);
+            camY = Math.round(Math.cos(sp * 37) * amp * 0.72);
+          }
+
+          mctx.save();
+          mctx.fillStyle = '#07040f';
+          mctx.fillRect(0, 0, W, H);
+          if (camX || camY) mctx.translate(camX, camY);
+
+          // 1. Deep Atmospheric Cosmic Twilight Sky + Horizon Spotlight Glow
+          const sky = mctx.createRadialGradient(kingPos.x, kingPos.y - 10, 22, kingPos.x, kingPos.y, W * 0.74);
+          sky.addColorStop(0, `rgba(${aura.selectRgb}, 0.24)`);
+          sky.addColorStop(0.35, `rgba(${aura.captureRgb}, 0.16)`);
+          sky.addColorStop(0.7, activeTheme.ui.panelDark);
+          sky.addColorStop(1, '#06030d');
+          mctx.fillStyle = sky;
+          mctx.fillRect(0, 0, W, H);
+
+          // 2. 3D Perspective Glowing Arcane Chessboard Floor (lower half)
+          const horizonY = Math.round(H * 0.44);
+          mctx.save();
+          mctx.beginPath();
+          mctx.rect(0, horizonY, W, H - horizonY);
+          mctx.clip();
+          const floorFade = mctx.createLinearGradient(0, horizonY, 0, H);
+          floorFade.addColorStop(0, `rgba(${aura.selectRgb}, 0.0)`);
+          floorFade.addColorStop(0.3, `rgba(${aura.selectRgb}, 0.08)`);
+          floorFade.addColorStop(1, `rgba(${aura.selectRgb}, 0.16)`);
+          mctx.fillStyle = floorFade;
+          mctx.fillRect(0, horizonY, W, H - horizonY);
+
+          // Checkerboard perspective rows
+          const vpX = kingPos.x;
+          const rows = 8;
+          const cols = 12;
+          for (let r = 0; r < rows; r++) {
+            const t0 = Math.pow(r / rows, 1.55);
+            const t1 = Math.pow((r + 1) / rows, 1.55);
+            const y0 = horizonY + t0 * (H - horizonY);
+            const y1 = horizonY + t1 * (H - horizonY);
+            const span0 = 90 + t0 * (W * 1.15);
+            const span1 = 90 + t1 * (W * 1.15);
+            for (let c = -cols / 2; c < cols / 2; c++) {
+              if ((r + c + 20) % 2 !== 0) continue;
+              const x0L = vpX + (c / (cols / 2)) * span0;
+              const x0R = vpX + ((c + 1) / (cols / 2)) * span0;
+              const x1L = vpX + (c / (cols / 2)) * span1;
+              const x1R = vpX + ((c + 1) / (cols / 2)) * span1;
+              mctx.fillStyle = `rgba(${aura.selectRgb}, ${(0.03 + t1 * 0.075).toFixed(3)})`;
+              mctx.beginPath();
+              mctx.moveTo(x0L, y0);
+              mctx.lineTo(x0R, y0);
+              mctx.lineTo(x1R, y1);
+              mctx.lineTo(x1L, y1);
+              mctx.closePath();
+              mctx.fill();
+            }
+            // Horizontal glowing perspective line
+            mctx.strokeStyle = `rgba(${aura.selectRgb}, ${(0.08 + t1 * 0.20).toFixed(2)})`;
+            mctx.lineWidth = 1;
+            mctx.beginPath();
+            mctx.moveTo(0, y1);
+            mctx.lineTo(W, y1);
+            mctx.stroke();
+          }
+          // Converging perspective column rays
+          for (let c = -cols / 2; c <= cols / 2; c++) {
+            const xTop = vpX + (c / (cols / 2)) * 90;
+            const xBot = vpX + (c / (cols / 2)) * (90 + W * 1.15);
+            mctx.strokeStyle = `rgba(${aura.selectRgb}, 0.14)`;
+            mctx.lineWidth = 1;
+            mctx.beginPath();
+            mctx.moveTo(xTop, horizonY);
+            mctx.lineTo(xBot, H);
+            mctx.stroke();
+          }
+          mctx.restore();
+
+          // 3. Layered Dynamic Anime Action Speed-Lines radiating from the King
+          mctx.save();
+          mctx.translate(kingPos.x, kingPos.y);
+          for (let i = 0; i < 36; i++) {
+            const ang = (i / 36) * Math.PI * 2 + sec * (i % 2 === 0 ? 0.22 : -0.14);
+            const inner = 78 + (i % 4) * 18;
+            const outer = 470;
+            const col = i % 3 === 0 ? aura.selectRgb : (i % 3 === 1 ? aura.captureRgb : '255, 255, 255');
+            const alpha = i % 4 === 0 ? 0.22 : 0.10;
+            mctx.strokeStyle = `rgba(${col}, ${alpha})`;
+            mctx.lineWidth = i % 5 === 0 ? 3.5 : 1.5;
+            mctx.beginPath();
+            mctx.moveTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
+            mctx.lineTo(Math.cos(ang) * outer, Math.sin(ang) * outer);
+            mctx.stroke();
+          }
+          mctx.restore();
+
+          // Makima Kyoto Shrine Torii Gate silhouette looming behind the trapped King!
+          if (smMate === 'csm-makima') {
+            mctx.save();
+            const tx = kingPos.x, ty = kingPos.y - 44;
+            mctx.fillStyle = 'rgba(130, 10, 24, 0.34)';
+            mctx.strokeStyle = 'rgba(245, 184, 46, 0.26)';
+            mctx.lineWidth = 1.5;
+            // Top curved Kasagi lintel & lower Nuki beam + twin Torii pillars
+            mctx.fillRect(tx - 92, ty - 68, 184, 12);
+            mctx.strokeRect(tx - 92, ty - 68, 184, 12);
+            mctx.fillRect(tx - 74, ty - 46, 148, 8);
+            mctx.fillRect(tx - 58, ty - 58, 12, 140);
+            mctx.fillRect(tx + 46, ty - 58, 12, 140);
+            mctx.restore();
+          }
+
+          // Reze Continuous Midnight Festival Fireworks blooming softly in the upper backdrop!
+          if (smMate === 'csm-reze' && impactPassed) {
+            const skyBursts = [
+              { x: 112, y: 74, col: '#ff3d8a', col2: '#ffaa2b', off: 0.0 },
+              { x: 608, y: 76, col: '#4de8ff', col2: '#c77dff', off: 0.55 },
+              { x: 258, y: 54, col: '#ffaa2b', col2: '#ffffff', off: 1.15 },
+              { x: 462, y: 56, col: '#c77dff', col2: '#ff3d8a', off: 1.7 }
+            ];
+            for (const b of skyBursts) {
+              const p = ((impactSec * 0.62 + b.off) % 1.4) / 1.4;
+              if (p < 0.8) {
+                const k = p / 0.8;
+                const rad = 6 + k * 48;
+                mctx.save();
+                mctx.globalAlpha = Math.max(0, 1 - k) * 0.75;
+                for (let j = 0; j < 14; j++) {
+                  const a = (j / 14) * Math.PI * 2;
+                  const fx = b.x + Math.cos(a) * rad;
+                  const fy = b.y + Math.sin(a) * rad + k * k * 14;
+                  mctx.fillStyle = j % 2 === 0 ? b.col : b.col2;
+                  mctx.fillRect(fx - 2, fy - 2, 4, 4);
+                }
+                mctx.restore();
+              }
+            }
+          }
+
+          // Violet Evergarden Poetic Drifting Parchment Letters across the theater sky!
+          if (smMate === 'violet-leiden') {
+            for (let li = 0; li < 14; li++) {
+              const lx = ((li * 68 + sec * (26 + (li % 4) * 10)) % (W + 40)) - 20;
+              const ly = 30 + ((li * 37) % (H - 110)) + Math.sin(sec * 2.2 + li) * 10;
+              mctx.save();
+              mctx.globalAlpha = 0.55;
+              mctx.translate(lx, ly);
+              mctx.rotate(Math.sin(sec * 2 + li) * 0.3);
+              mctx.fillStyle = '#fffaf0';
+              mctx.fillRect(-7, -4.5, 14, 9);
+              mctx.fillStyle = li % 2 === 0 ? '#e0485e' : '#4be8b8';
+              mctx.beginPath();
+              mctx.arc(0, 0, 2, 0, Math.PI * 2);
+              mctx.fill();
+              mctx.restore();
+            }
+          }
+
+          // Zero Two Mistilteinn Swirling Sakura Petals & Giant Unfurling Jian Wings behind the stage!
+          if (smMate === 'franxx-mistilteinn') {
+            mctx.save();
+            const wSpread = impactPassed ? 1 : ease;
+            for (const [side, col] of [[-1, 'rgba(255, 71, 126, 0.24)'], [1, 'rgba(92, 238, 255, 0.22)']]) {
+              mctx.fillStyle = col;
+              mctx.strokeStyle = side < 0 ? 'rgba(255, 133, 179, 0.55)' : 'rgba(92, 238, 255, 0.50)';
+              mctx.lineWidth = 2;
+              for (let f = 0; f < 3; f++) {
+                const flen = (185 - f * 36) * wSpread;
+                const yOff = -48 + f * 34 + Math.sin(sec * 3.5 + f) * 5;
+                mctx.beginPath();
+                mctx.moveTo(kingPos.x + side * 26, kingPos.y + 10);
+                mctx.quadraticCurveTo(kingPos.x + side * (flen * 0.65), kingPos.y + yOff - 42, kingPos.x + side * flen, kingPos.y + yOff);
+                mctx.quadraticCurveTo(kingPos.x + side * (flen * 0.55), kingPos.y + yOff + 24, kingPos.x + side * 26, kingPos.y + 24);
+                mctx.closePath();
+                mctx.fill();
+                mctx.stroke();
+              }
+            }
+            // Swirling Sakura Petals across the theater
+            for (let pi = 0; pi < 22; pi++) {
+              const px = ((pi * 54 + sec * (36 + (pi % 4) * 14)) % (W + 30)) - 15;
+              const py = ((pi * 31 + sec * (22 + (pi % 3) * 10)) % H);
+              mctx.save();
+              mctx.globalAlpha = 0.72;
+              mctx.translate(px, py);
+              mctx.rotate(sec * 2.2 + pi);
+              mctx.fillStyle = pi % 3 === 0 ? '#fff2f7' : '#ff85b3';
+              mctx.beginPath();
+              mctx.ellipse(0, 0, 5.5, 2.6, 0, 0, Math.PI * 2);
+              mctx.fill();
+              mctx.restore();
+            }
+            mctx.restore();
+          }
+
+          // 4. 3D Perspective Rotating Arcane Containment Seal trapping the King
+          const trapPulse = 1 + Math.sin(sec * 5.5) * 0.04;
+          const sealY = kingPos.y + 34;
+          mctx.save();
+          mctx.translate(kingPos.x, sealY);
+          mctx.scale(1, 0.38);
+
+          // Glowing floor crimson aura
+          const tg = mctx.createRadialGradient(0, 0, 8, 0, 0, 92 * trapPulse);
+          tg.addColorStop(0, 'rgba(255, 48, 88, 0.56)');
+          tg.addColorStop(0.55, `rgba(${aura.captureRgb}, 0.28)`);
+          tg.addColorStop(1, 'rgba(255, 48, 88, 0)');
+          mctx.fillStyle = tg;
+          mctx.beginPath();
+          mctx.arc(0, 0, 92 * trapPulse, 0, Math.PI * 2);
+          mctx.fill();
+
+          // Outer containment seal customized for NERV / Makima / Reze / Default
+          if (smMate === 'eva-nerv') {
+            for (let hk = 0; hk < 2; hk++) {
+              mctx.save();
+              mctx.rotate(sec * (hk === 0 ? 0.8 : -0.6));
+              drawHexPath(mctx, 0, 0, (74 - hk * 20) * trapPulse, Math.PI / 6);
+              mctx.strokeStyle = hk === 0 ? '#ff2430' : '#ff8a00';
+              mctx.lineWidth = hk === 0 ? 4 : 3;
+              mctx.stroke();
+              mctx.restore();
+            }
+          } else if (smMate === 'csm-makima') {
+            for (let mk = 0; mk < 4; mk++) {
+              mctx.strokeStyle = mk % 2 === 0 ? '#ffcf40' : '#e61430';
+              mctx.lineWidth = mk === 0 ? 3.5 : 2.2;
+              mctx.beginPath();
+              mctx.arc(0, 0, (76 - mk * 15) * trapPulse, 0, Math.PI * 2);
+              mctx.stroke();
+            }
+          } else if (smMate === 'csm-reze') {
+            mctx.save();
+            mctx.rotate(sec * 1.4);
+            mctx.setLineDash([12, 6]);
+            mctx.strokeStyle = '#ff3d8a';
+            mctx.lineWidth = 4;
+            mctx.beginPath();
+            mctx.arc(0, 0, 74 * trapPulse, 0, Math.PI * 2);
+            mctx.stroke();
+            mctx.rotate(-sec * 2.4);
+            mctx.strokeStyle = '#ffaa2b';
+            mctx.lineWidth = 3;
+            mctx.beginPath();
+            mctx.arc(0, 0, 50 * trapPulse, 0, Math.PI * 2);
+            mctx.stroke();
+            mctx.restore();
+          } else if (smMate === 'violet-leiden') {
+            // Antique Gold CH Postal Compass Clock Ring + Faceted Emerald Brooch Seal
+            mctx.save();
+            mctx.rotate(sec * 0.55);
+            mctx.strokeStyle = '#f5d278';
+            mctx.lineWidth = 3.5;
+            mctx.beginPath();
+            mctx.arc(0, 0, 76 * trapPulse, 0, Math.PI * 2);
+            mctx.stroke();
+            mctx.setLineDash([6, 10]);
+            mctx.strokeStyle = '#4be8b8';
+            mctx.lineWidth = 3;
+            mctx.beginPath();
+            mctx.arc(0, 0, 58 * trapPulse, 0, Math.PI * 2);
+            mctx.stroke();
+            mctx.setLineDash([]);
+            mctx.rotate(-sec * 1.1);
+            mctx.strokeStyle = '#e0fff6';
+            mctx.lineWidth = 2.4;
+            mctx.beginPath();
+            mctx.moveTo(0, -46); mctx.lineTo(36, 0); mctx.lineTo(0, 46); mctx.lineTo(-36, 0);
+            mctx.closePath();
+            mctx.stroke();
+            mctx.restore();
+          } else if (smMate === 'franxx-mistilteinn') {
+            // Intertwined Strelizia Crimson-Pink (002) & Partner-Azure (016) Neural-Link Rings!
+            mctx.save();
+            mctx.rotate(sec * 1.1);
+            mctx.strokeStyle = '#ff2b5e';
+            mctx.lineWidth = 4;
+            mctx.beginPath();
+            mctx.arc(10, 0, 68 * trapPulse, 0, Math.PI * 2);
+            mctx.stroke();
+            mctx.strokeStyle = '#5ceeff';
+            mctx.lineWidth = 3.2;
+            mctx.beginPath();
+            mctx.arc(-10, 0, 68 * trapPulse, 0, Math.PI * 2);
+            mctx.stroke();
+            mctx.restore();
+          } else {
+            mctx.save();
+            mctx.rotate(sec * 0.9);
+            mctx.setLineDash([14, 8]);
+            mctx.strokeStyle = '#ff3868';
+            mctx.lineWidth = 4;
+            mctx.beginPath();
+            mctx.arc(0, 0, 74 * trapPulse, 0, Math.PI * 2);
+            mctx.stroke();
+            mctx.restore();
+
+            // Inner counter-rotating magic square/diamond runes
+            for (let k = 0; k < 2; k++) {
+              mctx.save();
+              mctx.rotate(-sec * 0.75 + k * (Math.PI / 4));
+              mctx.strokeStyle = k === 0 ? '#ffd6e0' : aura.captureMain;
+              mctx.lineWidth = 2.5;
+              mctx.strokeRect(-44, -44, 88, 88);
+              mctx.restore();
+            }
+          }
+          mctx.restore();
+
+          // Translucent vertical containment energy pillars rising around the King
+          for (let i = 0; i < 4; i++) {
+            const ang = sec * 0.8 + (i * Math.PI) / 2;
+            const px = kingPos.x + Math.cos(ang) * 62;
+            const py = sealY + Math.sin(ang) * 23;
+            const pGrad = mctx.createLinearGradient(px, py, px, py - 105);
+            pGrad.addColorStop(0, 'rgba(255, 56, 104, 0.45)');
+            pGrad.addColorStop(1, 'rgba(255, 56, 104, 0)');
+            mctx.fillStyle = pGrad;
+            mctx.fillRect(px - 2, py - 105, 4, 105);
+          }
+
+          // 5. Converging Ability Attacks from every checkmating hero -> Trapped King!
+          const beamP = Math.max(0, Math.min(1, (elapsed - 420) / (IMPACT_MS - 420)));
+          if (beamP > 0) {
+            for (let i = 0; i < slots.length; i++) {
+              const s = slots[i];
+              if (smMate === 'csm-makima') {
+                // Makima's Anime Ability: Interlocking Crimson-Gold Control Chains whipping out to bind the King!
+                drawControlChain(mctx, s.tx, s.ty, kingPos.x, kingPos.y, beamP, sec + i * 0.4);
+              } else if (smMate === 'csm-reze') {
+                // Reze's Anime Ability: Burning Sparking Bomb Fuses + Incoming Bomb-Devil Torpedo Rockets!
+                const ex = s.tx + (kingPos.x - s.tx) * beamP;
+                const ey = s.ty + (kingPos.y - s.ty) * beamP;
+                const ang = Math.atan2(kingPos.y - s.ty, kingPos.x - s.tx);
+                mctx.save();
+                // Dashed glowing fuse cord
+                mctx.strokeStyle = impactPassed ? 'rgba(255, 61, 138, 0.35)' : 'rgba(255, 170, 43, 0.85)';
+                mctx.lineWidth = 2.5;
+                mctx.setLineDash([6, 4]);
+                mctx.beginPath();
+                mctx.moveTo(s.tx, s.ty);
+                mctx.lineTo(ex, ey);
+                mctx.stroke();
+                mctx.setLineDash([]);
+
+                // Flying Bomb-Devil Torpedo Missile racing along fuse right into impact!
+                if (!impactPassed) {
+                  mctx.translate(ex, ey);
+                  mctx.rotate(ang);
+                  // Fiery rocket exhaust plume
+                  mctx.fillStyle = '#ff3d8a';
+                  mctx.beginPath();
+                  mctx.moveTo(-10, -5); mctx.lineTo(-28 - Math.sin(sec * 40) * 6, 0); mctx.lineTo(-10, 5);
+                  mctx.closePath();
+                  mctx.fill();
+                  mctx.fillStyle = '#ffaa2b';
+                  mctx.beginPath();
+                  mctx.moveTo(-10, -3); mctx.lineTo(-20, 0); mctx.lineTo(-10, 3);
+                  mctx.closePath();
+                  mctx.fill();
+                  // Dark metallic Bomb-Devil torpedo warhead
+                  mctx.fillStyle = '#090612';
+                  mctx.fillRect(-11, -6, 20, 12);
+                  mctx.fillStyle = '#483b66';
+                  mctx.fillRect(-9, -4, 15, 8);
+                  mctx.fillStyle = '#ffaa2b';
+                  mctx.fillRect(5, -3, 5, 6);
+                  mctx.fillStyle = '#ffffff';
+                  mctx.fillRect(-5, -3, 8, 2);
+                } else {
+                  // Post-impact: live fuse sparks racing continuously from attackers to blast ring
+                  const orbT = (sec * 1.45 + i * 0.23) % 1;
+                  const ox = s.tx + (kingPos.x - s.tx) * orbT;
+                  const oy = s.ty + (kingPos.y - s.ty) * orbT;
+                  drawAnimeStar(mctx, ox, oy, 6, 2, sec * 8, '#ffaa2b', '#ff3d8a');
+                }
+                mctx.restore();
+              } else if (smMate === 'violet-leiden') {
+                // Violet's Auto Memories Doll Ability: Flowing Emerald-Gold Silk Ribbon + Streams of Glowing Sealed Letters!
+                const ex = s.tx + (kingPos.x - s.tx) * beamP;
+                const ey = s.ty + (kingPos.y - s.ty) * beamP;
+                const ang = Math.atan2(kingPos.y - s.ty, kingPos.x - s.tx);
+                mctx.save();
+                mctx.strokeStyle = 'rgba(75, 232, 184, 0.42)';
+                mctx.lineWidth = 6;
+                mctx.beginPath();
+                mctx.moveTo(s.tx, s.ty);
+                mctx.lineTo(ex, ey);
+                mctx.stroke();
+                mctx.strokeStyle = 'rgba(245, 210, 120, 0.85)';
+                mctx.lineWidth = 2;
+                mctx.beginPath();
+                mctx.moveTo(s.tx, s.ty);
+                mctx.lineTo(ex, ey);
+                mctx.stroke();
+
+                // Gliding sealed parchment letters carrying the verdict from attacker to King
+                for (let k = 0; k < 2; k++) {
+                  const u = impactPassed ? ((sec * 0.85 + i * 0.21 + k * 0.5) % 1) : Math.max(0.05, beamP - k * 0.25);
+                  const lx = s.tx + (kingPos.x - s.tx) * u;
+                  const ly = s.ty + (kingPos.y - s.ty) * u + Math.sin(u * Math.PI * 2 + sec * 5) * 6;
+                  mctx.save();
+                  mctx.translate(lx, ly);
+                  mctx.rotate(ang * 0.35 + Math.sin(sec * 4 + k) * 0.18);
+                  mctx.fillStyle = '#0a1524';
+                  mctx.fillRect(-9, -6, 18, 12);
+                  mctx.fillStyle = '#fffaf0';
+                  mctx.fillRect(-8, -5, 16, 10);
+                  mctx.fillStyle = '#e0485e';
+                  mctx.beginPath();
+                  mctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+                  mctx.fill();
+                  mctx.restore();
+                }
+                mctx.restore();
+              } else if (smMate === 'franxx-mistilteinn') {
+                // Zero Two Partner-Link Double-Helix Energy Ribbons (Crimson-Pink × Sky-Blue!)
+                const ex = s.tx + (kingPos.x - s.tx) * beamP;
+                const ey = s.ty + (kingPos.y - s.ty) * beamP;
+                const ang = Math.atan2(ey - s.ty, ex - s.tx);
+                const nx = -Math.sin(ang), ny = Math.cos(ang);
+                const steps = 18;
+                mctx.save();
+                for (const [col, phase] of [['#ff2b5e', 0], ['#5ceeff', Math.PI]]) {
+                  mctx.strokeStyle = col;
+                  mctx.lineWidth = 3;
+                  mctx.beginPath();
+                  for (let k = 0; k <= steps; k++) {
+                    const u = k / steps;
+                    const wave = Math.sin(u * Math.PI * 3 - sec * 11 + phase) * 8 * Math.sin(u * Math.PI);
+                    const px = s.tx + (ex - s.tx) * u + nx * wave;
+                    const py = s.ty + (ey - s.ty) * u + ny * wave;
+                    if (k === 0) mctx.moveTo(px, py); else mctx.lineTo(px, py);
+                  }
+                  mctx.stroke();
+                }
+                mctx.restore();
+              } else {
+                const ex = s.tx + (kingPos.x - s.tx) * beamP;
+                const ey = s.ty + (kingPos.y - s.ty) * beamP;
+                const pulseAlpha = impactPassed ? (0.42 + 0.24 * Math.sin(sec * 7 + i)) : 0.85;
+
+                mctx.save();
+                mctx.strokeStyle = `rgba(${s.accentRgb}, ${(pulseAlpha * 0.55).toFixed(2)})`;
+                mctx.lineWidth = s.direct ? 9 : 6;
+                mctx.beginPath();
+                mctx.moveTo(s.tx, s.ty);
+                mctx.lineTo(ex, ey);
+                mctx.stroke();
+
+                mctx.strokeStyle = `rgba(${s.accentRgb}, ${pulseAlpha.toFixed(2)})`;
+                mctx.lineWidth = s.direct ? 3.5 : 2.2;
+                mctx.beginPath();
+                mctx.moveTo(s.tx, s.ty);
+                mctx.lineTo(ex, ey);
+                mctx.stroke();
+
+                mctx.strokeStyle = `rgba(255, 255, 255, ${(pulseAlpha * 0.9).toFixed(2)})`;
+                mctx.lineWidth = 1.2;
+                mctx.beginPath();
+                mctx.moveTo(s.tx, s.ty);
+                mctx.lineTo(ex, ey);
+                mctx.stroke();
+
+                // Traveling luminous energy orb streaming from attacker into the King
+                if (impactPassed) {
+                  const orbT = (sec * 1.15 + i * 0.27) % 1;
+                  const ox = s.tx + (kingPos.x - s.tx) * orbT;
+                  const oy = s.ty + (kingPos.y - s.ty) * orbT;
+                  mctx.fillStyle = s.accent;
+                  mctx.beginPath();
+                  mctx.arc(ox, oy, 4.5, 0, Math.PI * 2);
+                  mctx.fill();
+                  mctx.fillStyle = '#ffffff';
+                  mctx.beginPath();
+                  mctx.arc(ox, oy, 2.2, 0, Math.PI * 2);
+                  mctx.fill();
+                }
+                mctx.restore();
+              }
+            }
+          }
+
+          // Makima Shrine Ritual Force Crush Palms closing inward on the trapped King (360ms -> 680ms)!
+          if (smMate === 'csm-makima' && elapsed >= 340 && elapsed <= IMPACT_MS + 420) {
+            const closeP = Math.min(1, (elapsed - 340) / (IMPACT_MS - 340));
+            const crushEase = closeP * closeP;
+            const fadeOut = impactPassed ? Math.max(0, 1 - impactSec / 0.42) : 1;
+            const dist = 128 - crushEase * 76;
+            mctx.save();
+            mctx.globalAlpha = fadeOut * 0.88;
+            for (const side of [-1, 1]) {
+              const hx = kingPos.x + side * dist;
+              const hy = kingPos.y;
+              // Pressing translucent crimson-gold force-palm barrier arcs
+              mctx.strokeStyle = '#ffcf40';
+              mctx.shadowColor = '#e61430';
+              mctx.shadowBlur = 14;
+              mctx.lineWidth = 4;
+              mctx.beginPath();
+              mctx.arc(hx + side * 26, hy, 54, side < 0 ? -0.75 : Math.PI - 0.75, side < 0 ? 0.75 : Math.PI + 0.75);
+              mctx.stroke();
+              mctx.strokeStyle = '#e61430';
+              mctx.lineWidth = 2.5;
+              mctx.beginPath();
+              mctx.arc(hx + side * 36, hy, 60, side < 0 ? -0.65 : Math.PI - 0.65, side < 0 ? 0.65 : Math.PI + 0.65);
+              mctx.stroke();
+            }
+            mctx.restore();
+          }
+
+          // Reze Choker Grenade Pull-Pin yanking out above King right before detonation!
+          if (smMate === 'csm-reze' && elapsed >= 220 && elapsed <= IMPACT_MS + 120) {
+            const yankP = Math.max(0, Math.min(1, (elapsed - 400) / 280));
+            drawGrenadePin(mctx, kingPos.x, kingPos.y - 68, yankP);
+          }
+
+          // Zero Two Strelizia Giant Crimson-Gold Queen Pike Lance plunging straight into the King!
+          if (smMate === 'franxx-mistilteinn' && elapsed >= 340 && elapsed <= IMPACT_MS + 650) {
+            const thrustP = Math.min(1, (elapsed - 340) / (IMPACT_MS - 340));
+            const tEase = thrustP * thrustP;
+            const fadeL = impactPassed ? Math.max(0, 1 - impactSec / 0.65) : 1;
+            const lx = kingPos.x - (1 - tEase) * 260;
+            const ly = kingPos.y - (1 - tEase) * 210;
+            mctx.save();
+            mctx.globalAlpha = fadeL;
+            mctx.translate(lx, ly);
+            mctx.rotate(Math.atan2(210, 260));
+            // Blazing sakura-magma trail
+            mctx.strokeStyle = 'rgba(255, 71, 126, 0.55)';
+            mctx.lineWidth = 14;
+            mctx.beginPath();
+            mctx.moveTo(-220, 0); mctx.lineTo(18, 0);
+            mctx.stroke();
+            // Strelizia Queen Pike Lance shaft & crimson-white conical spearhead
+            mctx.fillStyle = '#fff5f8';
+            mctx.fillRect(-160, -4, 115, 8);
+            mctx.fillStyle = '#ff2b5e';
+            mctx.beginPath();
+            mctx.moveTo(-45, -13); mctx.lineTo(36, 0); mctx.lineTo(-45, 13);
+            mctx.closePath();
+            mctx.fill();
+            mctx.strokeStyle = '#ffd466';
+            mctx.lineWidth = 2;
+            mctx.stroke();
+            mctx.fillStyle = '#ffffff';
+            mctx.beginPath();
+            mctx.moveTo(-36, -4); mctx.lineTo(28, 0); mctx.lineTo(-36, 4);
+            mctx.closePath();
+            mctx.fill();
+            mctx.restore();
+          }
+
+          // 6. Trapped King Character + Shattering Golden Crown VFX
+          const kSize = 86;
+          const shakeX = Math.round(Math.sin(sec * 36) * (impactPassed ? 2.4 : 1.3));
+          // Dark crimson-violet rim halo behind King
+          const kh = mctx.createRadialGradient(kingPos.x, kingPos.y, 6, kingPos.x, kingPos.y, 58);
+          kh.addColorStop(0, 'rgba(255, 56, 104, 0.42)');
+          kh.addColorStop(1, 'rgba(255, 56, 104, 0)');
+          mctx.fillStyle = kh;
+          mctx.beginPath();
+          mctx.arc(kingPos.x, kingPos.y, 58, 0, Math.PI * 2);
+          mctx.fill();
+
+          // Trapped King (briefly compressed horizontally during Makima's Kyoto Shrine Force Crush!)
+          mctx.save();
+          if (smMate === 'csm-makima' && impactPassed && impactSec < 0.45) {
+            const sq = 1 - Math.sin((impactSec / 0.45) * Math.PI) * 0.34;
+            mctx.translate(kingPos.x, kingPos.y);
+            mctx.scale(sq, 1 + (1 - sq) * 0.35);
+            mctx.translate(-kingPos.x, -kingPos.y);
+          }
+          drawPiece(mctx, loserColor, 'k', kingPos.x - kSize / 2 + shakeX, kingPos.y - kSize / 2, kSize, {
+            onBoard: false,
+            animState: 'idle',
+            dir: 'down'
+          });
+          mctx.restore();
+
+          // Golden crown above King -> shatters cleanly at IMPACT_MS!
+          if (!impactPassed) {
+            const wob = Math.sin(sec * 18) * 0.08;
+            drawPixelCrown(mctx, kingPos.x + shakeX, kingPos.y - kSize / 2 - 8, 1.05, wob, 0.96, false);
+          } else {
+            // Cracked tilted crown drifting & fading + golden crystal shards bursting out
+            const breakFade = Math.max(0.28, 1 - impactSec * 0.45);
+            drawPixelCrown(mctx, kingPos.x + shakeX, kingPos.y - kSize / 2 - 10 - Math.min(8, impactSec * 14), 1.0, 0.14, breakFade, true);
+            if (impactSec < 1.1) {
+              const sp = impactSec / 1.1;
+              for (const sh of crownShards) {
+                const sx = kingPos.x + sh.vx * impactSec;
+                const sy = (kingPos.y - kSize / 2 - 8) + sh.vy * impactSec + 140 * impactSec * impactSec;
+                mctx.save();
+                mctx.globalAlpha = Math.max(0, 1 - sp);
+                mctx.translate(sx, sy);
+                mctx.rotate(sh.rot * impactSec);
+                mctx.fillStyle = '#09060e';
+                mctx.fillRect(-sh.sz / 2 - 1, -sh.sz / 2 - 1, sh.sz + 2, sh.sz + 2);
+                mctx.fillStyle = '#ffe066';
+                mctx.fillRect(-sh.sz / 2, -sh.sz / 2, sh.sz, sh.sz);
+                mctx.restore();
+              }
+            }
+            // Pulsing anime "!!" shock badge
+            const shockScale = 1 + Math.sin(sec * 10) * 0.08;
+            mctx.save();
+            mctx.translate(kingPos.x + 42, kingPos.y - 34);
+            mctx.scale(shockScale, shockScale);
+            mctx.font = 'bold 20px Courier New, monospace';
+            mctx.textAlign = 'center';
+            mctx.lineWidth = 4;
+            mctx.strokeStyle = '#09060e';
+            mctx.strokeText('!!', 0, 0);
+            mctx.fillStyle = '#ff4268';
+            mctx.fillText('!!', 0, 0);
+            mctx.restore();
+          }
+
+          drawNameplate(
+            mctx,
+            kingPos.x,
+            kingPos.y + kSize / 2 + 8,
+            kingLabel,
+            '#ff3868',
+            'rgba(38, 10, 22, 0.94)',
+            '#ffe0e8',
+            kingBounds
+          );
+
+          // 7. Surrounding Enlarged Checkmate Squad (Individual Character Auras + Afterimage Dash-in)
+          for (let i = 0; i < slots.length; i++) {
+            const s = slots[i];
+            const px = s.sx + (s.tx - s.sx) * ease;
+            const py = s.sy + (s.ty - s.sy) * ease;
+            const scale = 0.52 + 0.48 * ease;
+            const size = Math.round(s.baseSize * scale);
+            const bounce = intro >= 1 ? Math.abs(Math.sin(sec * 4.4 + i * 1.1)) * 6 : Math.sin(intro * Math.PI) * 26;
+
+            // Luminous character-colored elliptical magic pedestal under hero
+            mctx.save();
+            mctx.translate(px, py + size * 0.46);
+            mctx.scale(1, 0.34);
+            const pg = mctx.createRadialGradient(0, 0, 4, 0, 0, size * 0.62);
+            pg.addColorStop(0, `rgba(${s.accentRgb}, 0.62)`);
+            pg.addColorStop(0.6, `rgba(${s.accentRgb}, 0.20)`);
+            pg.addColorStop(1, `rgba(${s.accentRgb}, 0)`);
+            mctx.fillStyle = pg;
+            mctx.beginPath();
+            mctx.arc(0, 0, size * 0.62, 0, Math.PI * 2);
+            mctx.fill();
+            mctx.strokeStyle = `rgba(${s.accentRgb}, 0.85)`;
+            mctx.lineWidth = 3;
+            mctx.beginPath();
+            mctx.arc(0, 0, size * 0.48, 0, Math.PI * 2);
+            mctx.stroke();
+            mctx.restore();
+
+            // Rotating hero diamond-crest halo behind each checkmating character
+            mctx.save();
+            mctx.translate(px, py - bounce * 0.4);
+            const hg = mctx.createRadialGradient(0, 0, 6, 0, 0, size * 0.64);
+            hg.addColorStop(0, `rgba(255, 255, 255, ${s.direct ? 0.44 : 0.28})`);
+            hg.addColorStop(0.45, `rgba(${s.accentRgb}, ${s.direct ? 0.42 : 0.28})`);
+            hg.addColorStop(1, `rgba(${s.accentRgb}, 0)`);
+            mctx.fillStyle = hg;
+            mctx.beginPath();
+            mctx.arc(0, 0, size * 0.64, 0, Math.PI * 2);
+            mctx.fill();
+
+            mctx.rotate(sec * (s.direct ? 0.7 : -0.5) + i);
+            const dr = size * (s.direct ? 0.46 : 0.40);
+            mctx.strokeStyle = `rgba(${s.accentRgb}, ${s.direct ? 0.72 : 0.42})`;
+            mctx.lineWidth = s.direct ? 2.2 : 1.5;
+            mctx.strokeRect(-dr * 0.7, -dr * 0.7, dr * 1.4, dr * 1.4);
+            mctx.restore();
+
+            // Dash-in afterimage ghosts during high-speed arrival
+            if (intro < 1) {
+              for (const [lag, alpha] of [[0.14, 0.22], [0.07, 0.42]]) {
+                const lt = Math.max(0, intro - lag);
+                const le = 1 - Math.pow(1 - lt, 3);
+                const gx = s.sx + (s.tx - s.sx) * le;
+                const gy = s.sy + (s.ty - s.sy) * le;
+                drawPiece(mctx, s.piece.color, s.piece.type, gx - size / 2, gy - size / 2, size, {
+                  onBoard: false,
+                  animState: 'stomp',
+                  progress: lt,
+                  arcY: Math.sin(lt * Math.PI) * 26,
+                  dir: s.dir,
+                  alpha
+                });
+              }
+            }
+
+            // Crisp enlarged hero sprite with luminous signature-accent silhouette glow
+            mctx.save();
+            mctx.shadowColor = s.accent;
+            mctx.shadowBlur = s.direct ? 16 : 10;
+            drawPiece(mctx, s.piece.color, s.piece.type, px - size / 2, py - size / 2, size, {
+              onBoard: false,
+              animState: intro < 1 ? 'stomp' : 'ready',
+              progress: intro,
+              arcY: bounce,
+              dir: s.dir
+            });
+            mctx.restore();
+
+            // Floating star glint (or Makima's Iconic Control Halo!) above direct checkmating hero
+            if (s.direct && intro >= 0.85) {
+              const starY = py - size / 2 - 12 - bounce * 0.5;
+              if (smMate === 'csm-makima') {
+                mctx.save();
+                mctx.translate(px, starY + 2);
+                mctx.scale(1, 0.36);
+                mctx.strokeStyle = '#ffcf40';
+                mctx.shadowColor = '#e61430';
+                mctx.shadowBlur = 12;
+                mctx.lineWidth = 3.2;
+                mctx.beginPath();
+                mctx.arc(0, 0, 22 + Math.sin(sec * 5) * 1.5, 0, Math.PI * 2);
+                mctx.stroke();
+                mctx.restore();
+              } else if (smMate === 'violet-leiden') {
+                // Luminous Faceted Emerald Brooch floating above direct checkmating hero!
+                mctx.save();
+                mctx.translate(px, starY);
+                mctx.shadowColor = '#4be8b8';
+                mctx.shadowBlur = 14;
+                mctx.beginPath();
+                mctx.moveTo(0, -10); mctx.lineTo(7.5, 0); mctx.lineTo(0, 10); mctx.lineTo(-7.5, 0);
+                mctx.closePath();
+                mctx.fillStyle = '#4be8b8';
+                mctx.fill();
+                mctx.strokeStyle = '#f5d278';
+                mctx.lineWidth = 2.2;
+                mctx.stroke();
+                mctx.fillStyle = '#ffffff';
+                mctx.fillRect(-1.5, -4, 3, 3);
+                mctx.restore();
+              } else if (smMate === 'franxx-mistilteinn') {
+                // Iconic Zero Two Twin Crimson Horns floating above direct checkmating hero!
+                mctx.save();
+                mctx.translate(px, starY + 4);
+                mctx.shadowColor = '#ff2b5e';
+                mctx.shadowBlur = 10;
+                for (const side of [-1, 1]) {
+                  mctx.beginPath();
+                  mctx.moveTo(side * 5, 4);
+                  mctx.lineTo(side * 12, -10);
+                  mctx.lineTo(side * 15, 4);
+                  mctx.closePath();
+                  mctx.fillStyle = '#ff2b5e';
+                  mctx.fill();
+                  mctx.strokeStyle = '#fff0f6';
+                  mctx.lineWidth = 1.4;
+                  mctx.stroke();
+                }
+                mctx.restore();
+              } else {
+                drawAnimeStar(mctx, px, starY, 8 + Math.sin(sec * 7) * 1.5, 3, sec * 1.5, '#ffffff', '#09060e');
+              }
+            }
+
+            // Sleek chamfered anime nameplate sliding cleanly into place
+            if (elapsed >= 640) {
+              const npP = Math.min(1, (elapsed - 640) / 220);
+              const npEase = 1 - Math.pow(1 - npP, 3);
+              drawNameplate(
+                mctx,
+                px,
+                py + size / 2 + 7 + (1 - npEase) * 8,
+                s.label,
+                s.accent,
+                'rgba(14, 9, 26, 0.94)',
+                s.direct ? '#ffffff' : activeTheme.ui.cream,
+                s.labelBounds,
+                { star: s.direct, alpha: npEase }
+              );
+            }
+          }
+
+          // 8. Impact Climax Cross-Slash (✕) + Twin Shockwaves + Starburst Explosion (plus Evangelion Cross Blast in NERV mode!)
+          if (impactPassed && impactSec < 0.72) {
+            const p = impactSec / 0.72;
+            const fade = Math.max(0, 1 - p);
+            mctx.save();
+            if (smMate === 'eva-nerv') {
+              // Iconic Evangelion Angel Cross Blast (✝) + Expanding Hexagonal AT-Field Shatter
+              const cAlpha = Math.max(0, 1 - p);
+              const vH = 120 + Math.sin(p * Math.PI) * 105;
+              const hW = 90 + Math.sin(p * Math.PI) * 75;
+              const arm = Math.max(3, (1 - p) * 16);
+              mctx.save();
+              mctx.globalAlpha = cAlpha * 0.92;
+              mctx.shadowColor = '#ff2430';
+              mctx.shadowBlur = 24;
+              mctx.fillStyle = '#ff3844';
+              mctx.fillRect(kingPos.x - arm, kingPos.y - vH * 0.65, arm * 2, vH * 1.25);
+              mctx.fillRect(kingPos.x - hW, kingPos.y - vH * 0.2 - arm * 0.65, hW * 2, arm * 1.3);
+              mctx.fillStyle = '#fff5d6';
+              mctx.fillRect(kingPos.x - arm * 0.4, kingPos.y - vH * 0.6, arm * 0.8, vH * 1.15);
+              mctx.fillRect(kingPos.x - hW * 0.9, kingPos.y - vH * 0.2 - arm * 0.25, hW * 1.8, arm * 0.5);
+              mctx.restore();
+
+              mctx.strokeStyle = `rgba(255, 36, 56, ${(fade * 0.95).toFixed(2)})`;
+              mctx.lineWidth = Math.max(1.5, 5.5 * fade);
+              drawHexPath(mctx, kingPos.x, kingPos.y, 24 + p * 185, Math.PI / 6 + p * 0.35);
+              mctx.stroke();
+            } else if (smMate === 'csm-makima') {
+              // Makima Anime Ability: Shrine Force Crush + "BANG." Invisible Concussion Blast + Crimson Splatter Petals!
+              for (let mk = 0; mk < 5; mk++) {
+                mctx.strokeStyle = mk % 2 === 0
+                  ? `rgba(255, 207, 64, ${(fade * 0.94).toFixed(2)})`
+                  : `rgba(230, 20, 48, ${(fade * 0.90).toFixed(2)})`;
+                mctx.lineWidth = Math.max(1.5, (5.5 - mk * 0.65) * fade);
+                mctx.beginPath();
+                mctx.arc(kingPos.x, kingPos.y, 14 + p * (84 + mk * 40), 0, Math.PI * 2);
+                mctx.stroke();
+              }
+              // Blood-crimson ritual splatter shards exploding outward from the crushed King
+              for (let bi = 0; bi < 26; bi++) {
+                const ang = (bi / 26) * Math.PI * 2 + (bi % 3) * 0.12;
+                const d = (20 + (bi % 5) * 38) * p;
+                const bx = kingPos.x + Math.cos(ang) * d;
+                const by = kingPos.y + Math.sin(ang) * d + p * p * 18;
+                const bsz = Math.max(2, (7 - (bi % 3) * 1.5) * fade);
+                mctx.globalAlpha = fade;
+                mctx.fillStyle = bi % 4 === 0 ? '#ffcf40' : '#d9142b';
+                mctx.fillRect(bx - bsz / 2, by - bsz / 2, bsz, bsz);
+              }
+              mctx.globalAlpha = 1;
+            } else if (smMate === 'csm-reze') {
+              // Reze Anime Ability: 3-Stage Chain-Reaction Bomb Devil Fireball Detonations + Blast Smoke + Sparks!
+              const blasts = [
+                { ox: 0, oy: 0, delay: 0.0, maxR: 108 },
+                { ox: -42, oy: -22, delay: 0.16, maxR: 76 },
+                { ox: 44, oy: 18, delay: 0.30, maxR: 82 }
+              ];
+              for (const bl of blasts) {
+                const bp = Math.max(0, Math.min(1, (p - bl.delay) / (1 - bl.delay)));
+                if (bp <= 0) continue;
+                const bf = 1 - bp;
+                const r = 14 + bp * bl.maxR;
+                const bx = kingPos.x + bl.ox, by = kingPos.y + bl.oy;
+                const fg = mctx.createRadialGradient(bx, by, 2, bx, by, r);
+                fg.addColorStop(0, `rgba(255, 255, 255, ${(bf * 0.95).toFixed(2)})`);
+                fg.addColorStop(0.32, `rgba(255, 170, 43, ${(bf * 0.88).toFixed(2)})`);
+                fg.addColorStop(0.66, `rgba(255, 61, 138, ${(bf * 0.65).toFixed(2)})`);
+                fg.addColorStop(1, 'rgba(90, 20, 120, 0)');
+                mctx.fillStyle = fg;
+                mctx.beginPath();
+                mctx.arc(bx, by, r, 0, Math.PI * 2);
+                mctx.fill();
+                // Jagged fiery shock ring
+                mctx.strokeStyle = `rgba(255, 210, 120, ${(bf * 0.9).toFixed(2)})`;
+                mctx.lineWidth = Math.max(1.5, 4.5 * bf);
+                mctx.beginPath();
+                mctx.arc(bx, by, r * 1.15, 0, Math.PI * 2);
+                mctx.stroke();
+              }
+              const fCols = ['#ff3d8a', '#ffaa2b', '#4de8ff', '#c77dff', '#ffffff'];
+              for (let fi = 0; fi < 28; fi++) {
+                const ang = (fi / 28) * Math.PI * 2;
+                const d = (28 + (fi % 4) * 54) * p;
+                const fx = kingPos.x + Math.cos(ang) * d;
+                const fy = kingPos.y + Math.sin(ang) * d + p * p * 24;
+                mctx.globalAlpha = fade;
+                drawAnimeStar(mctx, fx, fy, Math.max(2, 9 * fade), 3 * fade, p * 5 + fi, fCols[fi % fCols.length], '#09060e');
+              }
+              mctx.globalAlpha = 1;
+            } else if (smMate === 'violet-leiden') {
+              // Violet Evergarden Climax: Emerald Brooch Prism Radiance + Swirling Wax-Sealed Letters & Ep.7 Autumn Leaves!
+              for (let vk = 0; vk < 3; vk++) {
+                mctx.strokeStyle = vk === 0
+                  ? `rgba(75, 232, 184, ${(fade * 0.95).toFixed(2)})`
+                  : `rgba(245, 210, 120, ${(fade * 0.88).toFixed(2)})`;
+                mctx.lineWidth = Math.max(1.5, (5 - vk) * fade);
+                mctx.beginPath();
+                mctx.arc(kingPos.x, kingPos.y, 18 + p * (92 + vk * 46), 0, Math.PI * 2);
+                mctx.stroke();
+              }
+              for (let vi = 0; vi < 22; vi++) {
+                const ang = (vi / 22) * Math.PI * 2 + p * 0.9;
+                const d = (22 + (vi % 4) * 44) * p;
+                const lx = kingPos.x + Math.cos(ang) * d;
+                const ly = kingPos.y + Math.sin(ang) * d - p * 16;
+                mctx.save();
+                mctx.globalAlpha = fade;
+                mctx.translate(lx, ly);
+                mctx.rotate(ang + p * 2);
+                if (vi % 3 === 0) {
+                  mctx.fillStyle = '#f5b841';
+                  mctx.beginPath();
+                  mctx.ellipse(0, 0, 6, 3, 0, 0, Math.PI * 2);
+                  mctx.fill();
+                } else {
+                  mctx.fillStyle = '#fffaf0';
+                  mctx.fillRect(-7, -4.5, 14, 9);
+                  mctx.fillStyle = vi % 2 === 0 ? '#e0485e' : '#4be8b8';
+                  mctx.fillRect(-1.5, -1.5, 3, 3);
+                }
+                mctx.restore();
+              }
+            } else if (smMate === 'franxx-mistilteinn') {
+              // Zero Two Strelizia Climax: Magma Crimson × Partner-Azure Dual Shockwave + Sakura Blossom Storm!
+              for (let zk = 0; zk < 3; zk++) {
+                mctx.strokeStyle = zk === 0
+                  ? `rgba(255, 43, 94, ${(fade * 0.95).toFixed(2)})`
+                  : (zk === 1 ? `rgba(92, 238, 255, ${(fade * 0.90).toFixed(2)})` : `rgba(255, 212, 102, ${(fade * 0.85).toFixed(2)})`);
+                mctx.lineWidth = Math.max(1.5, (5.5 - zk) * fade);
+                mctx.beginPath();
+                mctx.arc(kingPos.x, kingPos.y, 18 + p * (96 + zk * 48), 0, Math.PI * 2);
+                mctx.stroke();
+              }
+              for (let zi = 0; zi < 28; zi++) {
+                const ang = (zi / 28) * Math.PI * 2 + p * 1.2;
+                const d = (24 + (zi % 4) * 52) * p;
+                const zx = kingPos.x + Math.cos(ang) * d;
+                const zy = kingPos.y + Math.sin(ang) * d;
+                mctx.save();
+                mctx.globalAlpha = fade;
+                mctx.translate(zx, zy);
+                mctx.rotate(ang + p * 3);
+                mctx.fillStyle = zi % 4 === 0 ? '#5ceeff' : (zi % 3 === 0 ? '#ffd466' : (zi % 2 === 0 ? '#fff0f6' : '#ff5c94'));
+                mctx.beginPath();
+                mctx.ellipse(0, 0, 7 * fade + 1.5, 3.2 * fade + 1, 0, 0, Math.PI * 2);
+                mctx.fill();
+                mctx.restore();
+              }
+            }
+            // Expanding dual shockwave rings centered on King
+            mctx.strokeStyle = `rgba(${aura.selectRgb}, ${(fade * 0.95).toFixed(2)})`;
+            mctx.lineWidth = Math.max(1, 5.5 * fade);
+            mctx.beginPath();
+            mctx.arc(kingPos.x, kingPos.y, 18 + p * 165, 0, Math.PI * 2);
+            mctx.stroke();
+
+            mctx.strokeStyle = `rgba(255, 56, 104, ${(fade * 0.85).toFixed(2)})`;
+            mctx.lineWidth = Math.max(1, 3.5 * fade);
+            mctx.beginPath();
+            mctx.arc(kingPos.x, kingPos.y, 10 + p * 235, 0, Math.PI * 2);
+            mctx.stroke();
+
+            // Dramatic anime X-slash katana blades across the King
+            if (p < 0.65) {
+              const sp = p / 0.65;
+              const len = 56 + Math.sin(sp * Math.PI) * 95;
+              const hw = Math.max(1, (1 - sp) * 8);
+              for (const ang of [-Math.PI / 4, Math.PI / 4]) {
+                mctx.save();
+                mctx.translate(kingPos.x, kingPos.y);
+                mctx.rotate(ang);
+                mctx.globalAlpha = Math.max(0, 1 - sp);
+                mctx.fillStyle = ang < 0 ? '#ff3868' : aura.selectMain;
+                mctx.beginPath();
+                mctx.moveTo(-len, 0);
+                mctx.lineTo(0, -hw - 2);
+                mctx.lineTo(len, 0);
+                mctx.lineTo(0, hw + 2);
+                mctx.closePath();
+                mctx.fill();
+                mctx.fillStyle = '#ffffff';
+                mctx.beginPath();
+                mctx.moveTo(-len * 0.88, 0);
+                mctx.lineTo(0, -hw * 0.45);
+                mctx.lineTo(len * 0.88, 0);
+                mctx.lineTo(0, hw * 0.45);
+                mctx.closePath();
+                mctx.fill();
+                mctx.restore();
+              }
+            }
+
+            // 20-starburst radial energy sparks
+            for (let i = 0; i < 20; i++) {
+              const ang = (i / 20) * Math.PI * 2 + (i % 3) * 0.14;
+              const dist = (32 + (i % 5) * 28) * p;
+              const sx = kingPos.x + Math.cos(ang) * dist;
+              const sy = kingPos.y + Math.sin(ang) * dist;
+              mctx.globalAlpha = fade;
+              drawAnimeStar(mctx, sx, sy, Math.max(2, 7.5 * fade), 2.2 * fade, p * 4 + i, i % 2 === 0 ? '#ffffff' : aura.selectHi, '#09060e');
+            }
+            mctx.restore();
+          }
+
+          // Dramatic Manga-Style Signature Ability Impact Stamp ("BANG." / "BOOM!!" / "SEALED." / "DARLING♥")
+          if (impactPassed && impactSec < 1.65 && (smMate === 'csm-makima' || smMate === 'csm-reze' || smMate === 'violet-leiden' || smMate === 'franxx-mistilteinn')) {
+            const stampP = impactSec / 1.65;
+            const popS = impactSec < 0.14 ? 1.55 - (impactSec / 0.14) * 0.55 : 1.0;
+            const stampA = stampP < 0.72 ? 1 : Math.max(0, (1 - stampP) / 0.28);
+            const word =
+              smMate === 'csm-makima' ? 'BANG.' :
+              smMate === 'csm-reze' ? 'BOOM!!' :
+              smMate === 'violet-leiden' ? 'SEALED.' :
+              'DARLING♥';
+            mctx.save();
+            mctx.globalAlpha = stampA;
+            mctx.translate(kingPos.x, kingPos.y - 68 - impactSec * 8);
+            mctx.rotate(smMate === 'csm-reze' ? -0.09 : (smMate === 'franxx-mistilteinn' ? -0.05 : (smMate === 'violet-leiden' ? 0 : -0.03)));
+            mctx.scale(popS, popS);
+            if (smMate === 'violet-leiden') {
+              mctx.fillStyle = 'rgba(224, 72, 94, 0.85)';
+              mctx.beginPath();
+              mctx.arc(0, 0, 32, 0, Math.PI * 2);
+              mctx.fill();
+              mctx.strokeStyle = '#f5d278';
+              mctx.lineWidth = 3;
+              mctx.stroke();
+            }
+            mctx.font = smMate === 'violet-leiden' ? '900 26px Courier New, monospace' : '900 32px Courier New, monospace';
+            mctx.textAlign = 'center';
+            mctx.textBaseline = 'middle';
+            mctx.lineWidth = 7;
+            mctx.strokeStyle = '#070208';
+            mctx.strokeText(word, 0, 0);
+            mctx.shadowColor =
+              smMate === 'csm-makima' ? '#e61430' :
+              smMate === 'csm-reze' ? '#ff3d8a' :
+              smMate === 'franxx-mistilteinn' ? '#ff2b5e' :
+              '#4be8b8';
+            mctx.shadowBlur = 18;
+            mctx.fillStyle =
+              smMate === 'csm-makima' ? '#fff4d6' :
+              smMate === 'csm-reze' ? '#ffcf40' :
+              smMate === 'franxx-mistilteinn' ? '#ffe3ee' :
+              '#fffaf0';
+            mctx.fillText(word, 0, 0);
+            mctx.restore();
+          }
+
+          // 9. Floating Luminous Anime Sparkle Stars & Rising Embers (Foreground)
+          for (const m of motes) {
+            const mx = (m.x + sec * m.vx + W) % W;
+            const my = (m.y - sec * m.vy + H * 10) % H;
+            const tw = 0.4 + 0.6 * Math.sin(sec * 5 + m.phase);
+            const col = slots[m.colIdx] ? slots[m.colIdx].accent : aura.selectHi;
+            mctx.save();
+            mctx.globalAlpha = tw * 0.82;
+            if (m.star) {
+              drawAnimeStar(mctx, mx, my, m.r * (0.8 + tw * 0.35), m.r * 0.3, sec + m.phase, tw > 0.75 ? '#ffffff' : col);
+            } else {
+              mctx.fillStyle = col;
+              mctx.fillRect(Math.round(mx), Math.round(my), Math.round(m.r), Math.round(m.r));
+            }
+            mctx.restore();
+          }
+
+          // 10. Crisp Cinematic White Impact Flash Cut + Subtle Theater Vignette
+          if (elapsed >= IMPACT_MS - 30 && elapsed <= IMPACT_MS + 200) {
+            const fa = 1 - Math.abs(elapsed - (IMPACT_MS + 25)) / 175;
+            if (fa > 0) {
+              mctx.fillStyle = `rgba(255, 250, 240, ${(fa * 0.56).toFixed(2)})`;
+              mctx.fillRect(0, 0, W, H);
+            }
+          }
+
+          // Subtle cinematic edge vignette + gold corner brackets
+          const vig = mctx.createRadialGradient(W / 2, H / 2, W * 0.34, W / 2, H / 2, W * 0.65);
+          vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          vig.addColorStop(1, 'rgba(5, 2, 12, 0.45)');
+          mctx.fillStyle = vig;
+          mctx.fillRect(0, 0, W, H);
+
+          mctx.strokeStyle = `rgba(${aura.selectRgb}, 0.72)`;
+          mctx.lineWidth = 2;
+          const cb = 16;
+          for (const [bx, by, sx, sy] of [[8, 8, 1, 1], [W - 8, 8, -1, 1], [8, H - 8, 1, -1], [W - 8, H - 8, -1, -1]]) {
+            mctx.beginPath();
+            mctx.moveTo(bx + sx * cb, by);
+            mctx.lineTo(bx, by);
+            mctx.lineTo(bx, by + sy * cb);
+            mctx.stroke();
+          }
+
+          mctx.restore();
+          mateAnim.rafId = requestAnimationFrame(frame);
+        };
+
+        mateAnim.rafId = requestAnimationFrame(frame);
+      }
+
+      function scheduleCheckmateOverlay(finalGame, winnerColor, delayMs) {
+        if (mateDelayTimer) clearTimeout(mateDelayTimer);
+        mateDelayTimer = setTimeout(() => {
+          mateDelayTimer = null;
+          openCheckmateOverlay(finalGame, winnerColor);
+        }, typeof delayMs === 'number' ? delayMs : 180);
+      }
+
+      document.getElementById('btnMateReplay').onclick = () => {
+        if (lastMatePayload) {
+          SFX.select();
+          openCheckmateOverlay(lastMatePayload.finalGame, lastMatePayload.winnerColor);
+        }
+      };
+      document.getElementById('btnMateClose').onclick = closeCheckmateOverlay;
+      document.getElementById('btnMateNew').onclick = resetGame;
+      checkmateOverlay.addEventListener('click', (e) => {
+        if (e.target === checkmateOverlay) closeCheckmateOverlay();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          skinOverlay.classList.remove('open');
+          closeCheckmateOverlay();
+          if (typeof AnimeCutIn !== 'undefined') AnimeCutIn.clear();
+        }
+      });
+
+      document.getElementById('btnSkinReset').onclick = () => {
+        skinSelection = Chess16Skins.createDefaultSelection();
+        saveSkinSelection();
+        renderAll();
+        renderSkinModal();
+      };
+
+      const mateCountSelect = document.getElementById('mateCountSelect');
+
+      function launchMateTest() {
+        cancelMoveAnim();
+        closeCheckmateOverlay();
+        if (typeof AnimeCutIn !== 'undefined') AnimeCutIn.clear();
+        if (cpuTimer) {
+          clearTimeout(cpuTimer);
+          cpuTimer = null;
+        }
+        const count = Number(mateCountSelect.value) || 2;
+        game = Chess16.createMateInOneGame(count);
+        cpuBusy = false;
+        pendingPromoMoves = null;
+        document.getElementById('promoOverlay').classList.remove('open');
+
+        const hint = game.mateHint;
+        if (hint) {
+          selected = { r: hint.fromR, c: hint.fromC };
+          legalForSelected = Chess16.getLegalMoves(game, hint.fromR, hint.fromC);
+        } else {
+          selected = null;
+          legalForSelected = [];
+        }
+        SFX.select();
+        renderAll();
+        if (hint) {
+          const dest = Chess16.sqName(hint.toR, hint.toC);
+          const banner = document.getElementById('statusBanner');
+          banner.textContent = `ทดสอบรุกฆาต (${count} หมาก): คลิกเดินไปที่ ${dest} ได้เลย!`;
+          banner.className = 'status-banner win';
+        }
+      }
+
+      document.getElementById('btnTestMate').onclick = launchMateTest;
+      mateCountSelect.onchange = launchMateTest;
+
+      document.getElementById('btnNew').onclick = resetGame;
+
+      function resetGame() {
+        cancelMoveAnim();
+        closeCheckmateOverlay();
+        if (typeof AnimeCutIn !== 'undefined') AnimeCutIn.clear();
+        if (cpuTimer) {
+          clearTimeout(cpuTimer);
+          cpuTimer = null;
+        }
+        game = Chess16.createGame();
+        selected = null;
+        legalForSelected = [];
+        cpuBusy = false;
+        pendingPromoMoves = null;
+        document.getElementById('promoOverlay').classList.remove('open');
+        renderAll();
+      }
+
+      // Anime scenery themes: CSS variables, board palette, and 320x180 16-bit backdrop
+      const bgCanvas = document.getElementById('bgScene');
+      const bgCtx = bgCanvas.getContext('2d');
+      bgCtx.imageSmoothingEnabled = false;
+
+      function loadThemeId() {
+        try {
+          return localStorage.getItem(Chess16Themes.STORAGE_KEY) || 'classic';
+        } catch (_) {
+          return 'classic';
+        }
+      }
+
+      function saveThemeId(id) {
+        try {
+          localStorage.setItem(Chess16Themes.STORAGE_KEY, id);
+        } catch (_) {}
+      }
+
+      let activeTheme = Chess16Themes.getTheme(loadThemeId());
+      const themeSelect = document.getElementById('themeSelect');
+      Chess16Themes.populateThemeSelect(themeSelect);
+
+      function applyTheme(id, persist) {
+        const prevId = activeTheme ? activeTheme.id : null;
+        activeTheme = Chess16Themes.getTheme(id);
+        themeSelect.value = activeTheme.id;
+        Chess16Themes.applyThemeVars(activeTheme);
+        Chess16Themes.renderBackdropFrame(bgCanvas, activeTheme, 0);
+        if (persist) {
+          saveThemeId(activeTheme.id);
+          if (activeTheme.id !== prevId) {
+            if (activeTheme.id === 'eva-nerv') {
+              playTone(520, 0.08, 'square', 780);
+              setTimeout(() => playTone(880, 0.14, 'triangle', 1180), 80);
+            } else if (activeTheme.id === 'csm-makima') {
+              playTone(220, 0.16, 'triangle', 165);
+              setTimeout(() => playTone(330, 0.22, 'sine', 294), 90);
+            } else if (activeTheme.id === 'csm-reze') {
+              playTone(420, 0.08, 'sawtooth', 980);
+              setTimeout(() => playTone(160, 0.16, 'sawtooth', 52), 75);
+              setTimeout(() => playTone(880, 0.12, 'triangle', 1320), 115);
+            } else if (activeTheme.id === 'violet-leiden') {
+              playTone(1318, 0.10, 'triangle', 1318);
+              setTimeout(() => playTone(659, 0.16, 'sine'), 65);
+              setTimeout(() => playTone(988, 0.22, 'sine'), 135);
+            } else if (activeTheme.id === 'franxx-mistilteinn') {
+              playTone(440, 0.09, 'triangle', 660);
+              setTimeout(() => playTone(660, 0.11, 'square', 880), 70);
+              setTimeout(() => playTone(1175, 0.18, 'sine'), 150);
+            }
+          }
+        }
+        renderAll();
+      }
+
+      themeSelect.onchange = () => applyTheme(themeSelect.value, true);
+
+      applyTheme(activeTheme.id, false);
+      Chess16Themes.startBackdrop(bgCanvas, () => activeTheme);
+    })();
+  </script>
+</body>
+</html>
