@@ -387,7 +387,8 @@
 
     const seq = anims[animState];
     if (!Array.isArray(seq) || seq.length === 0) return idle;
-    const t = Math.max(0, Math.min(0.9999, progress || 0));
+    const safeP = Number.isFinite(progress) ? progress : 0;
+    const t = Math.max(0, Math.min(0.9999, safeP));
 
     if (animState === 'walk') {
       const cycles = 2;

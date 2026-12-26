@@ -1100,6 +1100,14 @@
               playTone(440, 0.09, 'triangle', 660);
               setTimeout(() => playTone(660, 0.11, 'square', 880), 70);
               setTimeout(() => playTone(1175, 0.18, 'sine'), 150);
+            } else if (activeTheme.id === 'slayer-wisteria') {
+              playTone(1175, 0.10, 'triangle', 1397);
+              setTimeout(() => playTone(1568, 0.16, 'sine'), 75);
+              setTimeout(() => playTone(1760, 0.22, 'sine'), 145);
+            } else if (activeTheme.id === 'gundam-mars') {
+              playTone(180, 0.12, 'sawtooth', 420);
+              setTimeout(() => playTone(98, 0.20, 'sawtooth', 42), 85);
+              setTimeout(() => playTone(660, 0.14, 'square', 880), 150);
             }
           }
         }
@@ -1445,6 +1453,26 @@
             ctx.fillRect(x + 4, y + TILE - 5, 2, 2);
             ctx.fillStyle = 'rgba(92, 238, 255, 0.78)';
             ctx.fillRect(x + TILE - 6, y + TILE - 5, 2, 2);
+          } else if (sm === 'slayer-wisteria') {
+            ctx.fillStyle = isCorner ? '#26174a' : (tile.id % 2 === 0 ? '#241645' : '#130b29');
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.strokeStyle = isCorner ? '#5eead4' : 'rgba(192, 132, 252, 0.54)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+            ctx.fillStyle = 'rgba(94, 234, 212, 0.78)';
+            ctx.fillRect(x + 4, y + TILE - 5, 2, 2);
+            ctx.fillStyle = 'rgba(255, 133, 179, 0.78)';
+            ctx.fillRect(x + TILE - 6, y + TILE - 5, 2, 2);
+          } else if (sm === 'gundam-mars') {
+            ctx.fillStyle = isCorner ? '#2e1212' : (tile.id % 2 === 0 ? '#291210' : '#140808');
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.strokeStyle = isCorner ? '#ff2432' : 'rgba(255, 184, 28, 0.56)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+            ctx.fillStyle = 'rgba(255, 36, 50, 0.80)';
+            ctx.fillRect(x + 4, y + TILE - 5, 3, 2);
+            ctx.fillStyle = 'rgba(56, 242, 184, 0.78)';
+            ctx.fillRect(x + TILE - 7, y + TILE - 5, 3, 2);
           } else {
             ctx.fillStyle = isCorner ? activeTheme.ui.btnBg : (tile.id % 2 === 0 ? b.light : b.dark);
             ctx.fillRect(x, y, TILE, TILE);
@@ -1749,6 +1777,8 @@
             sm === 'csm-reze' ? 'FUSE CRITICAL // SELL BEFORE BOOM!' :
             sm === 'violet-leiden' ? '✉ URGENT POSTAL DEBT // SELL TO SETTLE' :
             sm === 'franxx-mistilteinn' ? '⚠ STAMPEDE DEBT // SELL TO STAY SYNCED!' :
+            sm === 'slayer-wisteria' ? '❀ MANSION DEBT // SELL TO KEEP WARD!' :
+            sm === 'gundam-mars' ? '⬡ TEKKADAN FUNDS CRITICAL // SELL ASSETS!' :
             'EMERGENCY: FUNDS CRITICAL // LIQUIDATE';
           Chess16Themes.setSpecialAlert(true, debtMsg);
         } else {

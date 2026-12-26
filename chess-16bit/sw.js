@@ -1,7 +1,7 @@
 'use strict';
 
 // shortcut: manual precache list; bump CACHE_NAME and append new sprites here when adding skins
-const CACHE_NAME = 'chess16-pwa-v2';
+const CACHE_NAME = 'chess16-pwa-v3';
 
 const PRECACHE_URLS = [
   './',
@@ -36,8 +36,13 @@ if (typeof self !== 'undefined' && typeof self.addEventListener === 'function') 
     event.waitUntil(
       caches.open(CACHE_NAME)
         .then((cache) => cache.addAll(PRECACHE_URLS))
-        .then(() => self.skipWaiting())
     );
+  });
+
+  self.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'SKIP_WAITING') {
+      self.skipWaiting();
+    }
   });
 
   self.addEventListener('activate', (event) => {

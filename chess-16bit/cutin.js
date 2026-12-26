@@ -398,6 +398,18 @@
       bg.addColorStop(0.58, 'rgba(255, 43, 94, 0.42)');
       bg.addColorStop(0.84, '#241430');
       bg.addColorStop(1, '#0d0308');
+    } else if (specialMode === 'slayer-wisteria') {
+      bg.addColorStop(0, '#080414');
+      bg.addColorStop(0.24, '#24144a');
+      bg.addColorStop(0.58, 'rgba(192, 132, 252, 0.40)');
+      bg.addColorStop(0.84, '#1b2b44');
+      bg.addColorStop(1, '#080414');
+    } else if (specialMode === 'gundam-mars') {
+      bg.addColorStop(0, '#090304');
+      bg.addColorStop(0.24, '#300c0d');
+      bg.addColorStop(0.58, 'rgba(255, 36, 50, 0.42)');
+      bg.addColorStop(0.84, '#2e160c');
+      bg.addColorStop(1, '#090304');
     } else {
       bg.addColorStop(0, '#07040e');
       bg.addColorStop(0.24, payload.deepHex);
@@ -499,6 +511,48 @@
         fctx.ellipse(0, 0, 6, 3, 0, 0, Math.PI * 2);
         fctx.fill();
         fctx.restore();
+      }
+    } else if (specialMode === 'slayer-wisteria') {
+      // Fluttering Moonlit Butterflies & Hanging Wisteria Petals gliding across ribbon!
+      for (let i = 0; i < 16; i++) {
+        const bx = ((i * 74 + sec * (105 + (i % 4) * 32)) % (W + 40)) - 20;
+        const by = 24 + ((i * 29) % (H - 48)) + Math.sin(sec * 5.5 + i) * 7;
+        const flap = 0.45 + 0.55 * Math.abs(Math.sin(sec * 12 + i));
+        const col = i % 3 === 0 ? '#5eead4' : (i % 3 === 1 ? '#d8a6ff' : '#ff99cc');
+        fctx.save();
+        fctx.translate(bx, by);
+        fctx.fillStyle = col;
+        fctx.beginPath();
+        fctx.ellipse(-5, -2, 6 * flap, 4, -0.35, 0, Math.PI * 2);
+        fctx.ellipse(5, -2, 6 * flap, 4, 0.35, 0, Math.PI * 2);
+        fctx.fill();
+        fctx.fillStyle = '#ffffff';
+        fctx.fillRect(-1, -4, 2, 8);
+        fctx.restore();
+      }
+    } else if (specialMode === 'gundam-mars') {
+      // Twin Ahab Reactor Oscilloscope Waves + Blazing Barbatos Crimson Optical Lightning!
+      for (const [col, phase] of [['rgba(56, 242, 184, 0.52)', 0], ['rgba(255, 184, 28, 0.56)', Math.PI]]) {
+        fctx.strokeStyle = col;
+        fctx.lineWidth = 2.4;
+        fctx.beginPath();
+        for (let x = 0; x <= W; x += 14) {
+          const y = H / 2 + Math.sin(x * 0.024 + sec * 8 + phase) * 26;
+          if (x === 0) fctx.moveTo(x, y); else fctx.lineTo(x, y);
+        }
+        fctx.stroke();
+      }
+      // Blazing crimson Barbatos optical eye-trail streaks
+      for (let i = 0; i < 5; i++) {
+        const sy = 22 + i * 24;
+        const sx = ((i * 210 + sec * 520) % (W + 260)) - 130;
+        fctx.strokeStyle = i % 2 === 0 ? 'rgba(255, 36, 50, 0.85)' : 'rgba(255, 184, 28, 0.72)';
+        fctx.lineWidth = i % 2 === 0 ? 3 : 2;
+        fctx.beginPath();
+        fctx.moveTo(sx, sy);
+        fctx.lineTo(sx + 95, sy - 6);
+        fctx.lineTo(sx + 165, sy + 2);
+        fctx.stroke();
       }
     } else {
       fctx.fillStyle = `rgba(${payload.rgb}, 0.09)`;
@@ -675,6 +729,49 @@
         fctx.fillRect(0, ry === 0 ? 9 : ry, W, 1.5);
         fctx.restore();
       }
+    } else if (specialMode === 'slayer-wisteria') {
+      const wShift = (sec * 95) % 64;
+      for (const ry of [0, H - 10]) {
+        fctx.save();
+        fctx.fillStyle = '#0e0821';
+        fctx.fillRect(0, ry, W, 10);
+        for (let x = -64 + wShift; x < W + 64; x += 64) {
+          fctx.fillStyle = '#a855f7';
+          fctx.fillRect(x, ry + 2, 18, 6);
+          fctx.fillStyle = '#5eead4';
+          fctx.fillRect(x + 20, ry + 2, 18, 6);
+          fctx.fillStyle = '#ff85b3';
+          fctx.fillRect(x + 40, ry + 2, 16, 6);
+        }
+        fctx.fillStyle = '#f5e6ff';
+        fctx.fillRect(0, ry === 0 ? 9 : ry, W, 1.5);
+        fctx.restore();
+      }
+    } else if (specialMode === 'gundam-mars') {
+      const bShift = (sec * 140) % 36;
+      for (const ry of [0, H - 11]) {
+        fctx.save();
+        fctx.beginPath();
+        fctx.rect(0, ry, W, 11);
+        fctx.clip();
+        fctx.fillStyle = '#090304';
+        fctx.fillRect(0, ry, W, 11);
+        for (let x = -48 + bShift; x < W + 48; x += 36) {
+          fctx.fillStyle = '#ffb81c';
+          fctx.beginPath();
+          fctx.moveTo(x, ry); fctx.lineTo(x + 12, ry); fctx.lineTo(x + 4, ry + 11); fctx.lineTo(x - 8, ry + 11);
+          fctx.closePath();
+          fctx.fill();
+          fctx.fillStyle = '#ff2432';
+          fctx.beginPath();
+          fctx.moveTo(x + 18, ry); fctx.lineTo(x + 26, ry); fctx.lineTo(x + 18, ry + 11); fctx.lineTo(x + 10, ry + 11);
+          fctx.closePath();
+          fctx.fill();
+        }
+        fctx.fillStyle = '#fff0b8';
+        fctx.fillRect(0, ry === 0 ? 10 : ry, W, 2);
+        fctx.restore();
+      }
     } else {
       for (const ry of [7, H - 7]) {
         fctx.save();
@@ -722,6 +819,8 @@
       specialMode === 'csm-reze' ? 'rgba(255, 61, 138, 0.60)' :
       specialMode === 'violet-leiden' ? 'rgba(75, 232, 184, 0.60)' :
       specialMode === 'franxx-mistilteinn' ? 'rgba(255, 71, 126, 0.62)' :
+      specialMode === 'slayer-wisteria' ? 'rgba(192, 132, 252, 0.62)' :
+      specialMode === 'gundam-mars' ? 'rgba(255, 36, 50, 0.64)' :
       `rgba(${payload.rgb}, 0.56)`
     );
     haloGrad.addColorStop(
@@ -731,6 +830,8 @@
       specialMode === 'csm-reze' ? 'rgba(185, 107, 255, 0.24)' :
       specialMode === 'violet-leiden' ? 'rgba(240, 201, 110, 0.26)' :
       specialMode === 'franxx-mistilteinn' ? 'rgba(92, 238, 255, 0.26)' :
+      specialMode === 'slayer-wisteria' ? 'rgba(94, 234, 212, 0.26)' :
+      specialMode === 'gundam-mars' ? 'rgba(255, 184, 28, 0.28)' :
       `rgba(${payload.rgb}, 0.14)`
     );
     haloGrad.addColorStop(1, `rgba(${payload.rgb}, 0)`);
@@ -823,6 +924,51 @@
       pctx.beginPath();
       pctx.arc(0, 0, 56, 0, Math.PI * 2);
       pctx.stroke();
+      pctx.restore();
+    } else if (specialMode === 'slayer-wisteria') {
+      // Luminous Twin Butterfly Wings (Lavender-Violet & Mint-Teal) + Full Moon Ring behind portrait!
+      pctx.save();
+      const beat = Math.sin(sec * 8) * 6;
+      for (const [side, col] of [[-1, '#c084fc'], [1, '#5eead4']]) {
+        pctx.strokeStyle = col;
+        pctx.shadowColor = col;
+        pctx.shadowBlur = 12;
+        pctx.lineWidth = 3;
+        pctx.beginPath();
+        pctx.moveTo(side * 12, 0);
+        pctx.bezierCurveTo(side * 68, -54 + beat, side * 78, -4 + beat, side * 18, 12);
+        pctx.bezierCurveTo(side * 66, 22 - beat, side * 52, 56 - beat, side * 12, 16);
+        pctx.stroke();
+      }
+      pctx.strokeStyle = '#ffe899';
+      pctx.lineWidth = 1.8;
+      pctx.beginPath();
+      pctx.arc(0, 0, 54, 0, Math.PI * 2);
+      pctx.stroke();
+      pctx.restore();
+    } else if (specialMode === 'gundam-mars') {
+      // Blazing Barbatos Crimson Eye-Trail Lightning + Golden V-Fin Tactical Octagon behind portrait!
+      pctx.save();
+      pctx.strokeStyle = '#ffb81c';
+      pctx.shadowColor = '#ff2432';
+      pctx.shadowBlur = 14;
+      pctx.lineWidth = 3;
+      pctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = sec * 0.4 + (i / 8) * Math.PI * 2 + Math.PI / 8;
+        const px = Math.cos(a) * 62, py = Math.sin(a) * 62;
+        if (i === 0) pctx.moveTo(px, py); else pctx.lineTo(px, py);
+      }
+      pctx.closePath();
+      pctx.stroke();
+      for (const side of [-1, 1]) {
+        pctx.strokeStyle = '#ff2432';
+        pctx.lineWidth = 3.5;
+        pctx.beginPath();
+        pctx.moveTo(side * 12, -10);
+        pctx.quadraticCurveTo(side * 46, -24 + Math.sin(sec * 14) * 5, side * 78, -36);
+        pctx.stroke();
+      }
       pctx.restore();
     } else {
       // Rotating 14-ray sunburst spokes
@@ -952,6 +1098,8 @@
       specialMode === 'csm-reze' ? `💥 ${payload.badge}` :
       specialMode === 'violet-leiden' ? `✉ ${payload.badge}` :
       specialMode === 'franxx-mistilteinn' ? `♦ ${payload.badge}` :
+      specialMode === 'slayer-wisteria' ? `❀ ${payload.badge}` :
+      specialMode === 'gundam-mars' ? `⬡ ${payload.badge}` :
       payload.badge;
     el.querySelector('.cutin-series').textContent =
       specialMode === 'eva-nerv' ? `NERV MAGI // ${payload.series || 'CENTRAL DOGMA'}` :
@@ -959,6 +1107,8 @@
       specialMode === 'csm-reze' ? `BOMB DEVIL // ${payload.series || 'MIDNIGHT FIREWORKS'}` :
       specialMode === 'violet-leiden' ? `CH POSTAL // AUTO MEMORIES DOLL` :
       specialMode === 'franxx-mistilteinn' ? `STRELIZIA // CODE: 002 × 016 — DARLING!` :
+      specialMode === 'slayer-wisteria' ? `DEMON SLAYER CORPS // BUTTERFLY MANSION` :
+      specialMode === 'gundam-mars' ? `ALAYA-VIJNANA // ASW-G-08 BARBATOS` :
       (payload.series || '');
     el.querySelector('.cutin-name').textContent = payload.name;
 
@@ -998,7 +1148,7 @@
     if (o.sfxEnabled !== false) playCutInChime();
 
     el.classList.add('open');
-    const start = performance.now();
+    let start = null;
     const enterMs = 190;
     const exitMs = 250;
     const dur = payload.duration;
@@ -1007,7 +1157,8 @@
 
     const tick = (now) => {
       if (!activeState) return;
-      const elapsed = now - start;
+      if (start === null) start = now;
+      const elapsed = Math.max(0, now - start);
       if (elapsed >= dur) {
         clear();
         return;

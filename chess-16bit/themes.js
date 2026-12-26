@@ -145,49 +145,50 @@
       }
     },
 
-    // --- Skin-Matched Anime World Themes ---
     'gundam-mars': {
       id: 'gundam-mars',
-      name: 'Gundam IBO (Red Mars)',
-      category: 'Skin Themes / ธีมตามสกิน',
+      name: '★ Gundam Barbatos (ALAYA-VIJNANA SPECIAL)',
+      category: '★ Special Themes / ธีมพิเศษ',
+      special: true,
       scene: 'mars',
       ui: {
-        bg: '#21110e', panel: 'rgba(54, 29, 24, 0.92)', panelDark: '#26130f',
-        borderLight: '#c97855', borderDark: '#120705', gold: '#ffd257', cream: '#f7ece1', muted: '#d4a692',
-        btnBg: '#5e3024', btnHover: '#7a3f30', frame: '#3d201a', frameHi: '#8a4c39', frameSh: '#210e0a', coord: '#ffdfb8'
+        bg: '#090506', panel: 'rgba(20, 10, 10, 0.95)', panelDark: '#120708',
+        borderLight: '#ffb81c', borderDark: '#050203', gold: '#ffca3a', cream: '#fff4e6', muted: '#cfa392',
+        btnBg: '#241010', btnHover: '#451816', frame: '#160909', frameHi: '#ff2432', frameSh: '#050202', coord: '#ffd257'
       },
       board: {
-        light: '#e6d3bd', lightHi: '#f7e8d6', lightSh: '#c7b199', lightSpeck: '#d6c2ab',
-        dark: '#6e3a2c', darkHi: '#8c4c3a', darkSh: '#4f271d', darkSpeck: '#5e3024'
+        light: '#d9c5b2', lightHi: '#f0e0ce', lightSh: '#b39a84', lightSpeck: '#ff2432',
+        dark: '#2b1614', darkHi: '#452420', darkSh: '#170a09', darkSpeck: '#ffb81c'
       },
       aura: {
-        selectRgb: '255, 210, 87', selectMain: '#ffd257', selectHi: '#fff6c4',
-        moveRgb: '82, 235, 156', moveMain: '#52eb9c',
-        captureRgb: '255, 68, 56', captureMain: '#ff4438', captureTip: '#fff080',
-        hoverColor: '#ffa66b', hoverRgb: '255, 166, 107',
-        cardTop: '#8f4624', cardBot: '#381a18', btnTop: '#c46f2b', btnBot: '#6e2e1c', btnText: '#fff8e6'
+        selectRgb: '255, 184, 28', selectMain: '#ffb81c', selectHi: '#fff5b8',
+        moveRgb: '56, 242, 184', moveMain: '#38f2b8',
+        captureRgb: '255, 36, 50', captureMain: '#ff2432', captureTip: '#ffea78',
+        hoverColor: '#ff7052', hoverRgb: '255, 112, 82',
+        cardTop: '#781818', cardBot: '#1f0b0c', btnTop: '#c92028', btnBot: '#5e0e12', btnText: '#fff6e0'
       }
     },
     'slayer-wisteria': {
       id: 'slayer-wisteria',
-      name: 'Demon Slayer (Wisteria Moon)',
-      category: 'Skin Themes / ธีมตามสกิน',
+      name: '★ Demon Slayer (BUTTERFLY MANSION SPECIAL)',
+      category: '★ Special Themes / ธีมพิเศษ',
+      special: true,
       scene: 'wisteria',
       ui: {
-        bg: '#16112b', panel: 'rgba(36, 26, 64, 0.91)', panelDark: '#181130',
-        borderLight: '#a682e0', borderDark: '#0b0717', gold: '#e3b8ff', cream: '#f5f0ff', muted: '#b8a6db',
-        btnBg: '#3d2c6b', btnHover: '#523c8c', frame: '#2a1d4d', frameHi: '#6e52a8', frameSh: '#140c29', coord: '#e5ccff'
+        bg: '#0b0718', panel: 'rgba(22, 14, 42, 0.94)', panelDark: '#120b24',
+        borderLight: '#c084fc', borderDark: '#06030d', gold: '#e9c8ff', cream: '#f8f2ff', muted: '#baa4db',
+        btnBg: '#26184a', btnHover: '#3d2673', frame: '#181030', frameHi: '#5eead4', frameSh: '#080414', coord: '#e5ccff'
       },
       board: {
-        light: '#e8dff7', lightHi: '#f7f2ff', lightSh: '#c8bce0', lightSpeck: '#d8cdeb',
-        dark: '#523c7d', darkHi: '#6a509e', darkSh: '#39285c', darkSpeck: '#46326e'
+        light: '#ede4fa', lightHi: '#faf6ff', lightSh: '#cbbce6', lightSpeck: '#5eead4',
+        dark: '#2d1e52', darkHi: '#422d73', darkSh: '#1a1033', darkSpeck: '#c084fc'
       },
       aura: {
-        selectRgb: '204, 148, 255', selectMain: '#cc94ff', selectHi: '#f5e3ff',
-        moveRgb: '104, 232, 214', moveMain: '#68e8d6',
-        captureRgb: '255, 84, 136', captureMain: '#ff5488', captureTip: '#ffe699',
+        selectRgb: '192, 132, 252', selectMain: '#c084fc', selectHi: '#f7e8ff',
+        moveRgb: '94, 234, 212', moveMain: '#5eead4',
+        captureRgb: '255, 92, 148', captureMain: '#ff5c94', captureTip: '#ffe899',
         hoverColor: '#8cf2e4', hoverRgb: '140, 242, 228',
-        cardTop: '#6c3e99', cardBot: '#22384f', btnTop: '#8952bd', btnBot: '#462c7a', btnText: '#faf2ff'
+        cardTop: '#5c2c8c', cardBot: '#192a40', btnTop: '#7c3eb8', btnBot: '#381e6b', btnText: '#faf2ff'
       }
     },
 
@@ -983,6 +984,223 @@
         html[data-special-theme="franxx-mistilteinn"] .skin-card.equipped, html[data-special-theme="franxx-mistilteinn"] .slot-card.active { border-color: #5ceeff !important; box-shadow: 0 0 16px rgba(255, 71, 126, 0.78) !important; }
         html[data-special-theme="franxx-mistilteinn"] .mate-box { border: 2px solid #ff477e !important; box-shadow: inset 0 0 36px rgba(255, 43, 94, 0.28), 0 0 48px rgba(255, 71, 126, 0.55) !important; }
 
+        /* =========================================================
+           SPECIAL MODE 6: DEMON SLAYER — BUTTERFLY MANSION
+           ========================================================= */
+        html[data-special-theme="slayer-wisteria"] .nerv-crt {
+          background: radial-gradient(ellipse at center, transparent 54%, rgba(44, 18, 86, 0.34) 100%);
+        }
+        html[data-special-theme="slayer-wisteria"] .nerv-scan-beam {
+          height: 2px;
+          background: linear-gradient(90deg, transparent 0%, rgba(192, 132, 252, 0.45) 22%, rgba(94, 234, 212, 0.82) 50%, rgba(255, 133, 179, 0.52) 78%, transparent 100%);
+          box-shadow: 0 0 16px rgba(192, 132, 252, 0.58);
+          animation: nervScanDrop 6.8s linear infinite;
+        }
+        html[data-special-theme="slayer-wisteria"] .nerv-top-bar {
+          background: rgba(11, 7, 24, 0.94); border-bottom: 2px solid #c084fc; box-shadow: 0 2px 20px rgba(192, 132, 252, 0.36);
+        }
+        html[data-special-theme="slayer-wisteria"] .nerv-hazard {
+          background: repeating-linear-gradient(90deg, #1b1038 0px, #a855f7 14px, #5eead4 28px, #ff85b3 42px, #ffe899 52px, #1b1038 64px);
+          background-size: 64px 6px; animation: rezeFuseFlow 2.2s linear infinite;
+        }
+        html[data-special-theme="slayer-wisteria"] #nervHudChrome.alert .nerv-top-bar {
+          border-bottom-color: #ff5c94; box-shadow: 0 2px 26px rgba(255, 92, 148, 0.82);
+        }
+        html[data-special-theme="slayer-wisteria"] #nervHudChrome.alert .nerv-hazard {
+          background: repeating-linear-gradient(-45deg, #ff5c94 0px, #ff5c94 10px, #c084fc 10px, #c084fc 16px, #120826 16px, #120826 26px);
+          background-size: 36.7px 36.7px; animation: nervHazardScroll 0.55s linear infinite;
+        }
+        html[data-special-theme="slayer-wisteria"] .nerv-telemetry { color: #e9c8ff; }
+        html[data-special-theme="slayer-wisteria"] .nerv-led {
+          width: 9px; height: 9px; border-radius: 50%;
+          background: radial-gradient(circle, #ffffff 15%, #5eead4 55%, #7c3aed 100%);
+          box-shadow: 0 0 10px #5eead4, 0 0 14px #c084fc; animation: violetBroochGlow 2.2s ease-in-out infinite;
+        }
+        html[data-special-theme="slayer-wisteria"] .nerv-status-pill { background: rgba(192, 132, 252, 0.18); border-color: #5eead4; color: #eefcff; }
+        html[data-special-theme="slayer-wisteria"] #nervHudChrome.alert .nerv-status-pill { background: rgba(255, 92, 148, 0.55); border-color: #ffe899; color: #ffffff; animation: nervBlink 0.48s steps(1) infinite; }
+        html[data-special-theme="slayer-wisteria"] .nerv-sync { color: #5eead4; }
+        html[data-special-theme="slayer-wisteria"] .nerv-bat { color: #ff9ec2; }
+        html[data-special-theme="slayer-wisteria"] .nerv-bot-bar { background: rgba(11, 7, 24, 0.94); border-top: 2px solid #c084fc; color: #d6c2f5; }
+        html[data-special-theme="slayer-wisteria"] .nerv-core { border: 1px solid #c084fc; color: #f5e6ff; background: rgba(124, 58, 237, 0.22); animation: violetBroochGlow 2.4s ease-in-out infinite; }
+        html[data-special-theme="slayer-wisteria"] .nerv-core:nth-child(2) { border-color: #ff85b3; color: #ffe6f0; background: rgba(255, 133, 179, 0.16); }
+        html[data-special-theme="slayer-wisteria"] .nerv-core:nth-child(3) { border-color: #5eead4; color: #dcfff9; background: rgba(94, 234, 212, 0.16); }
+        html[data-special-theme="slayer-wisteria"] .nerv-corner { border-color: rgba(192, 132, 252, 0.85); }
+
+        html[data-special-theme="slayer-wisteria"] .pixel-box {
+          background: linear-gradient(180deg, rgba(25, 16, 48, 0.94) 0%, rgba(12, 7, 26, 0.96) 100%) !important;
+          border: 2px solid #c084fc !important;
+          box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.28), inset 0 0 26px rgba(192, 132, 252, 0.13), 0 0 22px rgba(192, 132, 252, 0.26) !important;
+          position: relative;
+        }
+        html[data-special-theme="slayer-wisteria"] .header { border-top: 3px solid #5eead4 !important; }
+        html[data-special-theme="slayer-wisteria"] .title { color: #f2dbff !important; letter-spacing: 2.4px !important; text-shadow: 0 0 14px rgba(192, 132, 252, 0.85), 2px 2px 0 #080412 !important; }
+        html[data-special-theme="slayer-wisteria"] .title::before { content: 'BUTTERFLY // '; color: #5eead4; text-shadow: 0 0 12px rgba(94, 234, 212, 0.9); }
+        html[data-special-theme="slayer-wisteria"] .subtitle { color: #d8b8ff !important; letter-spacing: 0.7px; }
+        html[data-special-theme="slayer-wisteria"] .card-title { color: #e9c8ff !important; border-bottom: 1px solid rgba(192, 132, 252, 0.52) !important; letter-spacing: 1.5px !important; }
+        html[data-special-theme="slayer-wisteria"] .card-title::before { content: '❀ '; color: #5eead4; }
+        html[data-special-theme="slayer-wisteria"] button,
+        html[data-special-theme="slayer-wisteria"] .theme-select,
+        html[data-special-theme="slayer-wisteria"] .nav-btn {
+          background-color: #191033 !important;
+          background-image: linear-gradient(180deg, #2b1a54 0%, #140c29 100%) !important;
+          color: #f8f2ff !important; border: 1.5px solid #c084fc !important;
+          box-shadow: inset 0 0 10px rgba(94, 234, 212, 0.14), 0 0 10px rgba(192, 132, 252, 0.20) !important;
+          transition: background 0.12s, box-shadow 0.12s, color 0.12s;
+        }
+        html[data-special-theme="slayer-wisteria"] select.theme-select { color-scheme: dark; background: #191033 !important; }
+        html[data-special-theme="slayer-wisteria"] select.theme-select option { background-color: #191033 !important; color: #f8f2ff !important; }
+        html[data-special-theme="slayer-wisteria"] select.theme-select optgroup { background-color: #0e081f !important; color: #5eead4 !important; font-weight: bold; }
+        html[data-special-theme="slayer-wisteria"] button:hover,
+        html[data-special-theme="slayer-wisteria"] .theme-select:hover,
+        html[data-special-theme="slayer-wisteria"] .nav-btn:hover {
+          background-color: #3a226e !important; background-image: linear-gradient(180deg, #4e2d8f 0%, #24164a 100%) !important;
+          color: #ffffff !important; border-color: #5eead4 !important;
+          box-shadow: inset 0 0 14px rgba(94, 234, 212, 0.36), 0 0 16px rgba(192, 132, 252, 0.62) !important;
+        }
+        html[data-special-theme="slayer-wisteria"] select.theme-select:hover { background: #3a226e !important; }
+        html[data-special-theme="slayer-wisteria"] button.active {
+          background: linear-gradient(180deg, #7c3eb8 0%, #2d4c69 100%) !important;
+          color: #ffffff !important; border-color: #5eead4 !important;
+          box-shadow: inset 0 0 12px rgba(220, 255, 250, 0.42), 0 0 18px rgba(192, 132, 252, 0.78) !important;
+        }
+        html[data-special-theme="slayer-wisteria"] .board-frame {
+          background: #120b26 !important; border: 2px solid #c084fc !important; padding: 16px 14px !important;
+          box-shadow: inset 0 0 28px rgba(192, 132, 252, 0.20), 0 0 34px rgba(94, 234, 212, 0.26) !important;
+        }
+        html[data-special-theme="slayer-wisteria"] .board-frame::before,
+        html[data-special-theme="slayer-wisteria"] .board-frame::after {
+          content: ''; position: absolute; left: 0; right: 0; height: 5px;
+          background: repeating-linear-gradient(90deg, #1b1038 0px, #a855f7 14px, #5eead4 28px, #ff85b3 42px, #ffe899 52px, #1b1038 64px);
+          background-size: 64px 5px; animation: rezeFuseFlow 2.2s linear infinite; pointer-events: none;
+        }
+        html[data-special-theme="slayer-wisteria"] .board-frame::before { top: 0; }
+        html[data-special-theme="slayer-wisteria"] .board-frame::after { bottom: 0; }
+        html[data-special-theme="slayer-wisteria"] canvas#board { border: 2px solid #5eead4 !important; box-shadow: 0 0 24px rgba(192, 132, 252, 0.32); }
+        html[data-special-theme="slayer-wisteria"] .status-banner { background: rgba(16, 10, 34, 0.96) !important; border: 1.5px solid #c084fc !important; color: #f8f2ff !important; text-shadow: 0 0 8px rgba(192, 132, 252, 0.55); }
+        html[data-special-theme="slayer-wisteria"] .status-banner.check {
+          background: linear-gradient(90deg, rgba(196, 42, 104, 0.58), rgba(24, 12, 42, 0.96), rgba(196, 42, 104, 0.58)) !important;
+          color: #fff6fa !important; border: 2px solid #ffe899 !important;
+          animation: nervAlertPulse 0.95s ease-in-out infinite;
+        }
+        html[data-special-theme="slayer-wisteria"] .status-banner.win { border-color: #5eead4 !important; color: #dcfff9 !important; box-shadow: 0 0 18px rgba(94, 234, 212, 0.55); }
+        html[data-special-theme="slayer-wisteria"] .center-hub { background: radial-gradient(circle at center, rgba(192, 132, 252, 0.14) 0%, rgba(12, 7, 26, 0.96) 75%) !important; border: 2px solid #c084fc !important; box-shadow: inset 0 0 24px rgba(94, 234, 212, 0.18) !important; }
+        html[data-special-theme="slayer-wisteria"] .die { background: #140c2b !important; color: #e9c8ff !important; border: 2px solid #c084fc !important; box-shadow: inset 0 0 12px rgba(192, 132, 252, 0.26), 0 0 12px rgba(94, 234, 212, 0.35) !important; }
+        html[data-special-theme="slayer-wisteria"] .die.double { color: #dcfff9 !important; border-color: #5eead4 !important; box-shadow: 0 0 18px rgba(94, 234, 212, 0.9) !important; }
+        html[data-special-theme="slayer-wisteria"] .player-row { border: 1.5px solid rgba(192, 132, 252, 0.45) !important; background: rgba(16, 10, 34, 0.92) !important; }
+        html[data-special-theme="slayer-wisteria"] .player-row.active { border-color: #5eead4 !important; background: linear-gradient(90deg, rgba(124, 58, 237, 0.34) 0%, rgba(20, 12, 42, 0.95) 100%) !important; }
+        html[data-special-theme="slayer-wisteria"] .move-list, html[data-special-theme="slayer-wisteria"] .event-log, html[data-special-theme="slayer-wisteria"] .captured-row, html[data-special-theme="slayer-wisteria"] .hub-turn, html[data-special-theme="slayer-wisteria"] .hub-msg { background: rgba(12, 7, 26, 0.94) !important; border: 1.5px solid rgba(192, 132, 252, 0.45) !important; }
+        html[data-special-theme="slayer-wisteria"] .skin-card, html[data-special-theme="slayer-wisteria"] .slot-card { border: 1.5px solid rgba(192, 132, 252, 0.48) !important; }
+        html[data-special-theme="slayer-wisteria"] .skin-card.equipped, html[data-special-theme="slayer-wisteria"] .slot-card.active { border-color: #5eead4 !important; box-shadow: 0 0 16px rgba(94, 234, 212, 0.72) !important; }
+        html[data-special-theme="slayer-wisteria"] .mate-box { border: 2px solid #c084fc !important; box-shadow: inset 0 0 36px rgba(192, 132, 252, 0.28), 0 0 48px rgba(94, 234, 212, 0.45) !important; }
+
+        /* =========================================================
+           SPECIAL MODE 7: GUNDAM IBO — BARBATOS (ALAYA-VIJNANA HUD)
+           ========================================================= */
+        html[data-special-theme="gundam-mars"] .nerv-crt {
+          background: repeating-linear-gradient(0deg, rgba(255, 184, 28, 0.04) 0px, rgba(255, 184, 28, 0.04) 1px, transparent 1px, transparent 3px);
+        }
+        html[data-special-theme="gundam-mars"] .nerv-scan-beam {
+          height: 2px;
+          background: linear-gradient(90deg, transparent 0%, rgba(255, 36, 50, 0.55) 22%, rgba(255, 184, 28, 0.88) 50%, rgba(56, 242, 184, 0.55) 78%, transparent 100%);
+          box-shadow: 0 0 16px rgba(255, 36, 50, 0.72);
+          animation: nervScanDrop 4.2s linear infinite;
+        }
+        html[data-special-theme="gundam-mars"] .nerv-top-bar {
+          background: rgba(11, 5, 6, 0.96); border-bottom: 2px solid #ffb81c; box-shadow: 0 2px 20px rgba(255, 36, 50, 0.44);
+        }
+        html[data-special-theme="gundam-mars"] .nerv-hazard {
+          background: repeating-linear-gradient(-45deg, #ffb81c 0px, #ffb81c 8px, #120708 8px, #120708 15px, #ff2432 15px, #ff2432 20px, #120708 20px, #120708 26px);
+          background-size: 36.7px 36.7px; animation: nervHazardScroll 1.1s linear infinite;
+        }
+        html[data-special-theme="gundam-mars"] #nervHudChrome.alert .nerv-top-bar {
+          border-bottom-color: #ff2432; box-shadow: 0 2px 28px rgba(255, 36, 50, 0.95);
+        }
+        html[data-special-theme="gundam-mars"] #nervHudChrome.alert .nerv-hazard {
+          background: repeating-linear-gradient(-45deg, #ff2432 0px, #ff2432 10px, #ffb81c 10px, #ffb81c 16px, #090304 16px, #090304 24px);
+          background-size: 34px 34px; animation: nervHazardScroll 0.36s linear infinite;
+        }
+        html[data-special-theme="gundam-mars"] .nerv-telemetry { color: #ffca3a; }
+        html[data-special-theme="gundam-mars"] .nerv-led {
+          width: 10px; height: 6px; border-radius: 1px;
+          background: #ff2432; box-shadow: 0 0 12px #ff2432, 0 0 20px #ffb81c;
+        }
+        html[data-special-theme="gundam-mars"] .nerv-status-pill { background: rgba(255, 36, 50, 0.22); border-color: #ffb81c; color: #fff5d6; }
+        html[data-special-theme="gundam-mars"] #nervHudChrome.alert .nerv-status-pill { background: rgba(255, 36, 50, 0.68); border-color: #ffea78; color: #ffffff; animation: nervBlink 0.36s steps(1) infinite; }
+        html[data-special-theme="gundam-mars"] .nerv-sync { color: #38f2b8; }
+        html[data-special-theme="gundam-mars"] .nerv-bat { color: #ff3848; }
+        html[data-special-theme="gundam-mars"] .nerv-bot-bar { background: rgba(11, 5, 6, 0.96); border-top: 2px solid #ff2432; color: #e8b896; }
+        html[data-special-theme="gundam-mars"] .nerv-core { border: 1px solid #ffb81c; color: #fff0bd; background: rgba(255, 184, 28, 0.16); animation: makimaEyePulse 2.0s ease-in-out infinite; }
+        html[data-special-theme="gundam-mars"] .nerv-core:nth-child(3) { border-color: #ff2432; color: #ffd6da; background: rgba(255, 36, 50, 0.24); }
+        html[data-special-theme="gundam-mars"] .nerv-corner { border-color: rgba(255, 184, 28, 0.88); }
+
+        html[data-special-theme="gundam-mars"] .pixel-box {
+          background: linear-gradient(180deg, rgba(24, 12, 12, 0.95) 0%, rgba(11, 5, 6, 0.97) 100%) !important;
+          border: 2px solid #ffb81c !important;
+          box-shadow: inset 0 0 0 1px rgba(255, 36, 50, 0.38), inset 0 0 26px rgba(255, 36, 50, 0.14), 0 0 22px rgba(255, 36, 50, 0.30) !important;
+          position: relative;
+        }
+        html[data-special-theme="gundam-mars"] .header { border-top: 3px solid #ff2432 !important; }
+        html[data-special-theme="gundam-mars"] .title { color: #ffca3a !important; letter-spacing: 2.6px !important; text-shadow: 0 0 14px rgba(255, 184, 28, 0.78), 2px 2px 0 #050202 !important; }
+        html[data-special-theme="gundam-mars"] .title::before { content: 'ALAYA-VIJNANA // '; color: #ff2432; text-shadow: 0 0 12px rgba(255, 36, 50, 0.95); }
+        html[data-special-theme="gundam-mars"] .subtitle { color: #38f2b8 !important; letter-spacing: 0.8px; text-transform: uppercase; }
+        html[data-special-theme="gundam-mars"] .card-title { color: #ffca3a !important; border-bottom: 1px solid rgba(255, 36, 50, 0.62) !important; letter-spacing: 1.6px !important; }
+        html[data-special-theme="gundam-mars"] .card-title::before { content: '⬡ '; color: #ff2432; }
+        html[data-special-theme="gundam-mars"] button,
+        html[data-special-theme="gundam-mars"] .theme-select,
+        html[data-special-theme="gundam-mars"] .nav-btn {
+          background-color: #180b0b !important;
+          background-image: linear-gradient(180deg, #2b1312 0%, #120707 100%) !important;
+          color: #fff4e6 !important; border: 1.5px solid #ffb81c !important;
+          box-shadow: inset 0 0 10px rgba(255, 36, 50, 0.18), 0 0 9px rgba(255, 184, 28, 0.22) !important;
+          clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+          transition: background 0.12s, box-shadow 0.12s, color 0.12s;
+        }
+        html[data-special-theme="gundam-mars"] select.theme-select { color-scheme: dark; background: #180b0b !important; }
+        html[data-special-theme="gundam-mars"] select.theme-select option { background-color: #180b0b !important; color: #fff4e6 !important; }
+        html[data-special-theme="gundam-mars"] select.theme-select optgroup { background-color: #0d0505 !important; color: #ffca3a !important; font-weight: bold; }
+        html[data-special-theme="gundam-mars"] button:hover,
+        html[data-special-theme="gundam-mars"] .theme-select:hover,
+        html[data-special-theme="gundam-mars"] .nav-btn:hover {
+          background-color: #451416 !important; background-image: linear-gradient(180deg, #631b1d 0%, #2b0c0d 100%) !important;
+          color: #ffffff !important; border-color: #ff2432 !important;
+          box-shadow: inset 0 0 14px rgba(255, 184, 28, 0.42), 0 0 16px rgba(255, 36, 50, 0.72) !important;
+        }
+        html[data-special-theme="gundam-mars"] select.theme-select:hover { background: #451416 !important; }
+        html[data-special-theme="gundam-mars"] button.active {
+          background: linear-gradient(180deg, #cf1e28 0%, #660d12 100%) !important;
+          color: #fff8e0 !important; border-color: #ffca3a !important;
+          box-shadow: inset 0 0 12px rgba(255, 224, 120, 0.48), 0 0 18px rgba(255, 36, 50, 0.88) !important;
+        }
+        html[data-special-theme="gundam-mars"] .board-frame {
+          background: #100606 !important; border: 2px solid #ffb81c !important; padding: 16px 14px !important;
+          box-shadow: inset 0 0 28px rgba(255, 36, 50, 0.24), 0 0 36px rgba(255, 36, 50, 0.36) !important;
+        }
+        html[data-special-theme="gundam-mars"] .board-frame::before,
+        html[data-special-theme="gundam-mars"] .board-frame::after {
+          content: ''; position: absolute; left: 0; right: 0; height: 5px;
+          background: repeating-linear-gradient(-45deg, #ffb81c 0px, #ffb81c 8px, #120708 8px, #120708 14px, #ff2432 14px, #ff2432 20px, #120708 20px, #120708 26px);
+          background-size: 36.7px 36.7px; animation: nervHazardScroll 1.2s linear infinite; pointer-events: none;
+        }
+        html[data-special-theme="gundam-mars"] .board-frame::before { top: 0; }
+        html[data-special-theme="gundam-mars"] .board-frame::after { bottom: 0; }
+        html[data-special-theme="gundam-mars"] canvas#board { border: 2px solid #ff2432 !important; box-shadow: 0 0 24px rgba(255, 36, 50, 0.36); }
+        html[data-special-theme="gundam-mars"] .status-banner { background: rgba(18, 8, 8, 0.96) !important; border: 1.5px solid #ffb81c !important; color: #fff4e6 !important; text-shadow: 0 0 8px rgba(255, 184, 28, 0.55); }
+        html[data-special-theme="gundam-mars"] .status-banner.check {
+          background: repeating-linear-gradient(-45deg, rgba(255, 36, 50, 0.52) 0px, rgba(255, 36, 50, 0.52) 10px, rgba(255, 184, 28, 0.26) 10px, rgba(255, 184, 28, 0.26) 20px) !important;
+          background-size: 28.28px 28.28px; color: #ffffff !important; border: 2px solid #ffca3a !important;
+          animation: nervHazardScroll 0.5s linear infinite, nervAlertPulse 0.78s ease-in-out infinite;
+        }
+        html[data-special-theme="gundam-mars"] .status-banner.win { border-color: #38f2b8 !important; color: #d6fff2 !important; box-shadow: 0 0 18px rgba(56, 242, 184, 0.58); }
+        html[data-special-theme="gundam-mars"] .center-hub { background: radial-gradient(circle at center, rgba(255, 36, 50, 0.14) 0%, rgba(12, 5, 6, 0.96) 75%) !important; border: 2px solid #ffb81c !important; box-shadow: inset 0 0 24px rgba(255, 36, 50, 0.22) !important; }
+        html[data-special-theme="gundam-mars"] .die { background: #140808 !important; color: #ffca3a !important; border: 2px solid #ffb81c !important; box-shadow: inset 0 0 12px rgba(255, 36, 50, 0.30), 0 0 12px rgba(255, 184, 28, 0.42) !important; text-shadow: 0 0 10px rgba(255, 184, 28, 0.85); }
+        html[data-special-theme="gundam-mars"] .die.double { color: #38f2b8 !important; border-color: #38f2b8 !important; box-shadow: 0 0 18px rgba(56, 242, 184, 0.9) !important; }
+        html[data-special-theme="gundam-mars"] .player-row { border: 1.5px solid rgba(255, 184, 28, 0.48) !important; background: rgba(18, 8, 8, 0.92) !important; }
+        html[data-special-theme="gundam-mars"] .player-row.active { border-color: #ff2432 !important; background: linear-gradient(90deg, rgba(255, 36, 50, 0.32) 0%, rgba(22, 9, 9, 0.95) 100%) !important; }
+        html[data-special-theme="gundam-mars"] .move-list, html[data-special-theme="gundam-mars"] .event-log, html[data-special-theme="gundam-mars"] .captured-row, html[data-special-theme="gundam-mars"] .hub-turn, html[data-special-theme="gundam-mars"] .hub-msg { background: rgba(13, 6, 6, 0.94) !important; border: 1.5px solid rgba(255, 184, 28, 0.45) !important; }
+        html[data-special-theme="gundam-mars"] .skin-card, html[data-special-theme="gundam-mars"] .slot-card { clip-path: none !important; border: 1.5px solid rgba(255, 184, 28, 0.48) !important; }
+        html[data-special-theme="gundam-mars"] .skin-card.equipped, html[data-special-theme="gundam-mars"] .slot-card.active { border-color: #ff2432 !important; box-shadow: 0 0 16px rgba(255, 184, 28, 0.78) !important; }
+        html[data-special-theme="gundam-mars"] .mate-box { border: 2px solid #ffb81c !important; box-shadow: inset 0 0 36px rgba(255, 36, 50, 0.32), 0 0 48px rgba(255, 184, 28, 0.52) !important; }
+
         @media (max-width: 680px) {
           .nerv-hide-sm { display: none !important; }
         }
@@ -1123,6 +1341,31 @@
       if (botEl) botEl.textContent = 'ZERO TWO // "FOUND YOU, MY DARLING." — THE BIRD THAT SHARES WINGS';
       if (coresEl) {
         coresEl.innerHTML = '<span class="nerv-core">♦ CODE:002</span><span class="nerv-core">✦ STRELIZIA</span><span class="nerv-core">♥ DARLING</span>';
+      }
+    } else if (activeSpecialId === 'slayer-wisteria') {
+      if (orgEl) orgEl.textContent = 'DEMON SLAYER CORPS // BUTTERFLY MANSION';
+      if (pill) pill.textContent = nervAlertState.active
+        ? (nervAlertState.message || '⚠ UPPER MOON ALERT // TOTAL CONCENTRATION!')
+        : 'INSECT BREATHING // WISTERIA WARD ACTIVE';
+      if (syncEl) syncEl.textContent = nervAlertState.active ? 'BREATHING: BUTTERFLY DANCE!' : 'BREATHING: TOTAL CONCENTRATION';
+      if (batEl) batEl.textContent = nervAlertState.active ? 'WISTERIA POISON: ARMED' : 'WISTERIA: FULL BLOOM';
+      if (botEl) botEl.textContent = 'KOCHO SISTERS // "CAPRICE — BUTTERFLY DANCE OF THE MOONLIT MANSION"';
+      if (coresEl) {
+        coresEl.innerHTML = '<span class="nerv-core">❀ SHINOBU</span><span class="nerv-core">✿ KANAE</span><span class="nerv-core">✦ KANAO</span>';
+      }
+    } else if (activeSpecialId === 'gundam-mars') {
+      if (orgEl) orgEl.textContent = 'TEKKADAN // ASW-G-08 BARBATOS LUPUS REX';
+      if (pill) pill.textContent = nervAlertState.active
+        ? (nervAlertState.message || '⚠ LIMITER RELEASED // ZERO-SAFETY OVERDRIVE!')
+        : 'ALAYA-VIJNANA: SYNCED // AHAB TWIN ACTIVE';
+      if (syncEl) {
+        const hz = nervAlertState.active ? 'LIMITER OFF [MAX!]' : `${(298.4 + ((Math.sin(Date.now() / 460) + 1) * 1.9)).toFixed(1)} HZ`;
+        syncEl.textContent = `AHAB WAVE: ${hz}`;
+      }
+      if (batEl) batEl.textContent = nervAlertState.active ? 'OPTICS: CRIMSON TRAIL' : 'TAIL BLADE: ARMED';
+      if (botEl) botEl.textContent = 'MIKAZUKI AUGUS // "SHOW ME MORE, BARBATOS... DON\'T STOP!"';
+      if (coresEl) {
+        coresEl.innerHTML = '<span class="nerv-core">⬡ AHAB-01</span><span class="nerv-core">⬡ AHAB-02</span><span class="nerv-core">✦ TEKKADAN</span>';
       }
     } else {
       if (orgEl) orgEl.textContent = 'NERV CENTRAL DOGMA // GEOFRONT';
@@ -1652,24 +1895,72 @@
       }
 
     } else if (s === 'mars') {
-      // Gundam IBO: Dusty Red Mars mesas, huge hazy sun, Tekkadan dome & streaking Martian sandstorm embers
-      bands(['#26100b', '#471d14', '#753120', '#ab4c2e', '#d67447', '#f0a66e']);
-      disc(248, 50, 22, '#ffd699'); disc(248, 50, 17, '#fff2cc');
-      disc(74, 34, 8, '#c97a63'); // Martian moon Phobos
-      // Jagged Mars mesas & canyons
-      hill(122, 16, 0.018, 0.2, '#702b1c');
-      hill(138, 12, 0.032, 1.9, '#4a1b12');
-      hill(156, 7, 0.04, 0.6, '#2b0f0a');
-      // Tekkadan base domes & hangar silhouette
-      disc(62, 146, 16, '#331510'); px(44, 146, 36, 16, '#260e0a');
-      px(52, 140, 20, 3, '#ffd257'); // hangar beacon
-      px(250, 128, 3, 28, '#260e0a'); px(244, 134, 15, 2, '#260e0a'); // comms tower
-      // Fast horizontal Martian dust & golden Ahab-reactor sparks
-      for (let i = 0; i < 42; i++) {
-        const sx = (hash(i + 6) * W + sec * (36 + (i % 5) * 14)) % (W + 18) - 9;
+      // BARBATOS ALAYA-VIJNANA SPECIAL MODE: Crimson Mars Battlefield, Twin Ahab Reactor Waves, Neural Limiter Reticle, Blazing Red Optical Flare & Tekkadan Hangar!
+      bands(['#0b0405', '#1f0b0c', '#451513', '#7a251a', '#b54626', '#df7942']);
+
+      // 1. Mars Sun & Orbital Debris Ring + Twin Ahab Reactor Oscilloscope Waveforms!
+      disc(250, 48, 22, 'rgba(255, 200, 110, 0.35)');
+      disc(250, 48, 14, '#ffe8b0');
+      disc(74, 34, 7, '#a85a48');
+      for (const [col, freq, spd, amp] of [
+        ['rgba(56, 242, 184, 0.48)', 0.065, 3.8, nervAlertState.active ? 10 : 5],
+        ['rgba(255, 184, 28, 0.44)', 0.085, -3.2, nervAlertState.active ? 9 : 4.5]
+      ]) {
+        g.strokeStyle = col;
+        g.lineWidth = 1;
+        g.beginPath();
+        for (let x = 0; x <= W; x += 4) {
+          const y = 30 + Math.sin(x * freq + sec * spd) * amp;
+          if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        g.stroke();
+      }
+
+      // 2. Central Alaya-Vijnana Optical HUD Reticle + Blazing Barbatos Twin Crimson Eye-Trails!
+      const hx = W / 2, hy = 86;
+      for (let k = 0; k < 2; k++) {
+        const p = (sec * (nervAlertState.active ? 0.72 : 0.34) + k * 0.5) % 1;
+        const rr = 14 + p * 68;
+        g.strokeStyle = k === 0
+          ? `rgba(255, 36, 50, ${((1 - p) * 0.60).toFixed(2)})`
+          : `rgba(255, 184, 28, ${((1 - p) * 0.45).toFixed(2)})`;
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.arc(hx, hy, rr, 0, Math.PI * 2);
+        g.stroke();
+      }
+      // Blazing Barbatos Lupus Rex twin crimson optical eye-flares streaking outwards
+      const eyeGlow = nervAlertState.active ? 0.92 : (0.55 + Math.sin(sec * 5) * 0.25);
+      for (const side of [-1, 1]) {
+        const ex = hx + side * 12;
+        px(ex - 2, hy - 1, 5, 2, `rgba(255, 36, 50, ${eyeGlow.toFixed(2)})`);
+        g.strokeStyle = `rgba(255, 36, 50, ${(eyeGlow * 0.78).toFixed(2)})`;
+        g.lineWidth = 1.6;
+        g.beginPath();
+        g.moveTo(ex, hy);
+        g.quadraticCurveTo(ex + side * 32, hy - 8 + Math.sin(sec * 12 + side) * 4, ex + side * 66, hy - 14);
+        g.stroke();
+      }
+
+      // 3. Jagged Red Mars Mesas & Tekkadan Base Hangar + Iron Flower Beacon
+      hill(124, 15, 0.019, 0.2, '#5c1f16');
+      hill(140, 11, 0.032, 1.9, '#38120e');
+      hill(156, 6, 0.042, 0.6, '#1c0807');
+      disc(60, 146, 16, '#260e0c'); px(42, 146, 36, 16, '#1a0908');
+      px(50, 140, 20, 3, '#ffb81c');
+      px(252, 126, 3, 30, '#1a0908'); px(246, 132, 15, 2, '#ff2432');
+
+      // 4. High-Speed Martian Dust Streaks + Glowing Gold Rex Sparks & Ahab Reactor Motes!
+      for (let i = 0; i < 48; i++) {
+        const sx = (hash(i + 6) * W + sec * (42 + (i % 5) * 16)) % (W + 18) - 9;
         const sy = hash(i + 66) * H;
-        const isAhab = i % 5 === 0;
-        px(sx, sy, isAhab ? 3 : 6, isAhab ? 2 : 1, isAhab ? '#7df5a8' : (i % 2 === 0 ? 'rgba(255, 210, 120, 0.5)' : 'rgba(235, 118, 66, 0.45)'));
+        const kind = i % 6;
+        px(
+          sx, sy,
+          kind === 0 ? 3 : (kind === 1 ? 2 : 7),
+          kind <= 1 ? 2 : 1,
+          kind === 0 ? '#38f2b8' : (kind === 1 ? '#ff2432' : (i % 2 === 0 ? 'rgba(255, 202, 72, 0.52)' : 'rgba(235, 92, 52, 0.42)'))
+        );
       }
 
     } else if (s === 'eva') {
@@ -1772,33 +2063,75 @@
       }
 
     } else if (s === 'wisteria') {
-      // Demon Slayer: Moonlight Wisteria Forest, Butterfly Mansion silhouette & fluttering glowing butterflies!
-      bands(['#0d0921', '#18113b', '#271c59', '#3d2a7a', '#593e99', '#2b1c4f']);
-      disc(240, 44, 20, '#fff7d6'); disc(244, 41, 16, '#fffdf0');
-      // Twinkling night stars
-      for (let i = 0; i < 36; i++) {
-        if (Math.sin(sec * 3 + i * 2) > -0.3) px(hash(i) * W, hash(i + 40) * 95, 1, 1, '#f0e6ff');
+      // DEMON SLAYER SPECIAL MODE: Moonlit Butterfly Mansion, Radiant Harvest Moon Halos, Swaying Wisteria Curtains, Breathing Mist & 18 Luminous Butterflies!
+      bands(['#080514', '#130c2e', '#21154c', '#36216e', '#4d2f8a', '#211442']);
+
+      // 1. Radiant Full Moon + Pulsing Wisteria Moonlight Halos (turns crimson-magenta on Demon Alert!)
+      disc(236, 46, 26, 'rgba(232, 200, 255, 0.14)');
+      disc(236, 46, 19, '#fff7d6'); disc(240, 43, 15, '#fffdf0');
+      for (let k = 0; k < 2; k++) {
+        const p = (sec * 0.28 + k * 0.5) % 1;
+        const mr = 20 + p * 54;
+        g.strokeStyle = nervAlertState.active
+          ? `rgba(255, 92, 148, ${((1 - p) * 0.55).toFixed(2)})`
+          : `rgba(94, 234, 212, ${((1 - p) * 0.42).toFixed(2)})`;
+        g.lineWidth = 1.2;
+        g.beginPath();
+        g.arc(236, 46, mr, 0, Math.PI * 2);
+        g.stroke();
       }
-      hill(144, 10, 0.025, 1.0, '#1c1238');
-      // Butterfly Mansion roof silhouette on left
-      px(18, 128, 66, 26, '#140c29'); px(12, 124, 78, 5, '#0c061a');
-      for (let wx = 26; wx < 78; wx += 12) px(wx, 136, 6, 8, '#ffe699');
-      // Hanging Wisteria blossom clusters along top & sides (swaying gently!)
+
+      // 2. Twinkling night stars
+      for (let i = 0; i < 40; i++) {
+        if (Math.sin(sec * 3 + i * 2) > -0.3) px(hash(i) * W, hash(i + 40) * 95, 1, 1, i % 4 === 0 ? '#9ef5e8' : '#f0e6ff');
+      }
+
+      // 3. Moonlit Butterfly Mansion silhouette with warm glowing shoji windows & Wisteria garden veranda
+      hill(144, 10, 0.025, 1.0, '#180f33');
+      px(14, 122, 84, 34, '#110924');
+      px(6, 117, 100, 6, '#090514');  // curved tile roof overhang
+      px(20, 112, 72, 5, '#0c061c');  // upper roof ridge
+      px(14, 148, 84, 3, '#2d1e52');  // wooden engawa porch
+      for (let wx = 22; wx < 90; wx += 14) {
+        px(wx, 129, 9, 13, '#ffe38c');
+        px(wx + 4, 129, 1, 13, '#3b2459'); // shoji grid bar
+        px(wx, 135, 9, 1, '#3b2459');
+      }
+      // Right garden wooden Wisteria trellis
+      px(244, 120, 64, 4, '#1b1136');
+      px(252, 124, 3, 30, '#140c29');
+      px(296, 124, 3, 30, '#140c29');
+
+      // 4. Swirling Luminous Insect-Breathing Moonlight Mist Wave across lower garden
+      for (const [col, phase] of [['rgba(192, 132, 252, 0.24)', 0], ['rgba(94, 234, 212, 0.20)', 2.1]]) {
+        g.strokeStyle = col;
+        g.lineWidth = 2;
+        g.beginPath();
+        for (let x = 0; x <= W; x += 6) {
+          const y = 148 + Math.sin(x * 0.03 + sec * 1.8 + phase) * 5;
+          if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        g.stroke();
+      }
+
+      // 5. Lush Swaying Hanging Wisteria Blossom Curtains framing top & sides!
       for (let i = 0; i < 24; i++) {
         const wx = i * 14 + (i % 2) * 3;
-        const len = 14 + Math.floor(hash(i + 7) * 30) + (i < 5 || i > 18 ? 18 : 0);
-        const sway = Math.round(Math.sin(sec * 1.8 + i * 0.7) * 2);
+        const len = 14 + Math.floor(hash(i + 7) * 32) + (i < 5 || i > 18 ? 20 : 0);
+        const sway = Math.round(Math.sin(sec * 1.9 + i * 0.7) * 2.5);
         for (let y = 0; y < len; y += 3) {
           const sx = wx + Math.round((y / len) * sway);
-          px(sx, y, 4 - Math.floor((y / len) * 2), 3, y < len * 0.5 ? '#a673e6' : '#d6a8ff');
+          px(sx, y, 4 - Math.floor((y / len) * 2), 3, y < len * 0.45 ? '#9d5cf0' : (y < len * 0.8 ? '#d6a8ff' : '#f7e6ff'));
         }
       }
-      // Animated fluttering glowing butterflies (purple/pink/teal)!
-      for (let i = 0; i < 14; i++) {
-        const bx = (hash(i + 20) * W + sec * (10 + (i % 3) * 5) * (i % 2 === 0 ? 1 : -1) + W * 4) % W;
-        const by = 45 + hash(i + 60) * 105 + Math.sin(sec * 3.2 + i) * 7;
-        const wingOpen = Math.floor(sec * 8 + i) % 2 === 0;
-        const col = i % 3 === 0 ? '#78f0e0' : (i % 3 === 1 ? '#e0a6ff' : '#ff99cc');
+
+      // 6. 18 Luminous Fluttering Kocho Butterflies (Shinobu Teal-Violet, Kanae/Kanao Pink-White) + Wisteria Petals!
+      drawPetals(24, '#f5e3ff', '#c084fc', 10, 9);
+      for (let i = 0; i < 18; i++) {
+        const bx = (hash(i + 20) * W + sec * (11 + (i % 3) * 5) * (i % 2 === 0 ? 1 : -1) + W * 4) % W;
+        const by = 40 + hash(i + 60) * 112 + Math.sin(sec * 3.4 + i) * 8;
+        const wingOpen = Math.floor(sec * 9 + i) % 2 === 0;
+        const col = i % 3 === 0 ? '#5eead4' : (i % 3 === 1 ? '#d8a6ff' : '#ff99cc');
         px(bx, by, 1, 2, '#ffffff');
         if (wingOpen) {
           px(bx - 2, by - 1, 2, 2, col);
